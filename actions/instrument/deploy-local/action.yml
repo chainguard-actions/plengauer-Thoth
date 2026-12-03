@@ -1,0 +1,641 @@
+name: 'Deploy OpenTelemetry for GitHub Actions (local)'
+description: 'Modify workflow files on disk to deploy OpenTelemetry instrumentation. Requires the repository to be already checked out.'
+branding:
+  icon: 'activity'
+  color: 'blue'
+inputs:
+  github_token:
+    description: 'A GitHub token for API access (read)'
+    default: '${{ github.token }}'
+    required: true
+  workflows_directory:
+    description: 'Directory containing workflow files to instrument'
+    default: '.github/workflows'
+  workflow_level_instrumentation:
+    description: 'Whether to deploy workflow-level instrumentation'
+    default: 'true'
+  workflow_level_instrumentation_file_name:
+    description: 'File name for workflow-level instrumentation workflow'
+    default: 'observability_workflow.yml'
+  workflow_level_instrumentation_workflow_name:
+    description: 'Workflow name for workflow-level instrumentation'
+    default: 'OpenTelemetry'
+  workflow_level_instrumentation_exclude:
+    description: 'Comma-separated list of workflow names to exclude from workflow-level instrumentation.'
+    default: ''
+  workflow_level_instrumentation_use_container:
+    description: 'Use a container image to avoid repeated installation on every run.'
+    default: 'true'
+  check_suite_level_instrumentation:
+    description: 'Whether to deploy check suite-level instrumentation'
+    default: 'true'
+  check_suite_level_instrumentation_file_name:
+    description: 'File name for check suite instrumentation workflow'
+    default: 'observability_checksuite.yml'
+  check_suite_level_instrumentation_use_container:
+    description: 'Use a container image to avoid repeated installation on every run.'
+    default: 'true'
+  repository_level_instrumentation:
+    description: 'Deploy repository-level instrumentation to collect VCS metrics'
+    default: 'true'
+  repository_level_instrumentation_file_name:
+    description: 'File name for repository instrumentation workflow'
+    default: 'observability_repository.yml'
+  repository_level_instrumentation_use_container:
+    description: 'Use a container image to avoid repeated installation on every run.'
+    default: 'true'
+  job_level_instrumentation:
+    description: 'Whether to deploy job-level instrumentation'
+    default: 'true'
+  job_level_instrumentation_exclude:
+    description: 'Comma-separated list of workflow names to exclude from job-level instrumentation.'
+    default: ''
+  job_level_instrumentation_secret_redaction_strategy:
+    description: 'Whether to (1) redact no secrets at all, to (2) list them explicitly based on content of the workflow, or to (3) proactively redact all secrets (one of "none", "list"/"plain", "all").'
+    default: 'plain'
+  job_level_instrumentation_copilot:
+    description: 'Instrument Copilot'
+    default: 'true'
+  job_level_trace_detail_level:
+    description: 'Level of detail of the recorded traces, one of "low" (only job and step spans, no injection into steps), "medium" (additionally commands within steps, but no internals), "high" (additionally internals), or "max" (additionally all subprocesses). Deployed to all job-level instrumentations, including already existing ones.'
+  action_repository:
+    description: 'Override the action repository to deploy from'
+    default: ''
+  action_version:
+    description: 'Override the action version to deploy'
+    default: same
+  dry_run:
+    description: 'Preview the deployment without modifying workflow files'
+    default: 'false'
+  debug:
+    description: 'Enable debug logging'
+    default: ${{ runner.debug }}
+  __repository_level_instrumentation_file_name_override:
+    description: 'INTERNAL ONLY - DO NOT SET MANUALLY'
+    default: ''
+
+runs:
+  using: composite
+  steps:
+    - name: "Verify environment"
+      shell: bash
+      run: |
+        printenv | while read -r env; do
+          key="${env%%=*}"
+          value="${env#*=}"
+          case "$key" in
+            OTEL_*) [ -n "$value" ] || { echo "::error::Aborting deploy because configuration variable $key is empty!"; false; } ;;
+            *) ;;
+          esac
+        done
+
+    - name: "Install dependencies"
+      shell: bash
+      run: type yq || (sudo apt-get update && sudo apt-get -y install yq)
+    - name: "Find self"
+      id: find-self
+      shell: bash
+      env:
+        REPOSITORY_LEVEL_FILE_NAME_OVERRIDE: ${{ inputs.__repository_level_instrumentation_file_name_override }}
+        CURRENT_WORKFLOW: ${{ github.workflow }}
+        WORKFLOWS_DIRECTORY: ${{ inputs.workflows_directory }}
+      run: |
+        if [ -r "$REPOSITORY_LEVEL_FILE_NAME_OVERRIDE" ]; then
+          printf 'path=%s\n' "$(printf '%s' "$REPOSITORY_LEVEL_FILE_NAME_OVERRIDE" | tr -d '\n\r')" >> "$GITHUB_OUTPUT"
+        elif [ -r "$CURRENT_WORKFLOW" ]; then
+          printf 'path=%s\n' "$(printf '%s' "$CURRENT_WORKFLOW" | tr -d '\n\r')" >> "$GITHUB_OUTPUT"
+        else
+          (ls "$WORKFLOWS_DIRECTORY"/*.yaml "$WORKFLOWS_DIRECTORY"/*.yml 2> /dev/null || true) | while read -r workflow_file; do
+            [ "$(cat "$workflow_file" | yq .name)" = "$CURRENT_WORKFLOW" ] && printf 'path=%s\n' "$(printf '%s' "$workflow_file" | tr -d '\n\r')" >> "$GITHUB_OUTPUT" && break || true
+          done
+        fi
+    - name: "Determine repository"
+      id: determine-repository
+      env:
+        GITHUB_ACTION_REPOSITORY: ${{ github.action_repository }}
+        SELF_PATH: ${{ steps.find-self.outputs.path }}
+        ACTION_REPOSITORY: ${{ inputs.action_repository }}
+      shell: bash
+      run: |
+        uses="$(cat "$SELF_PATH" | yq '.jobs[].steps[] | select(.uses == "*/actions/instrument/deploy*") | .uses' -r | head -n 1)"
+        self="${uses%%/actions/instrument/deploy*}"
+        if [ -n "$ACTION_REPOSITORY" ]; then
+          printf '%s\n' "$ACTION_REPOSITORY"
+        elif [ -n "${GITHUB_ACTION_REPOSITORY:-}" ] && [ "${GITHUB_ACTION_REPOSITORY%/*}" != plengauer ]; then
+          echo "$GITHUB_ACTION_REPOSITORY"
+        elif [ "${self%/*}" != plengauer ]; then
+          echo "$self"
+        elif [ "$GITHUB_API_URL" = 'https://api.github.com' ]; then
+          echo plengauer/opentelemetry-github
+        else
+          echo "::notice::On private GitHub servers, action runners are not following redirects." >&2
+          echo plengauer/Thoth
+        fi | while IFS= read -r line || [ -n "$line" ]; do
+          printf 'repository=%s\n' "$(printf '%s' "$line" | tr -d '\n\r')"
+        done >> "$GITHUB_OUTPUT"
+    - name: "Determine version"
+      id: determine-instrumentation-version
+      shell: bash
+      env:
+        ACTION_VERSION: ${{ inputs.action_version }}
+        SELF_PATH: ${{ steps.find-self.outputs.path }}
+        ACTION_REPO: ${{ steps.determine-repository.outputs.repository }}
+      run: |
+        if [ "$ACTION_VERSION" = same ]; then
+          cat "$SELF_PATH" | yq -r '.jobs[].steps[] | select(.uses == "'"$ACTION_REPO"'/actions/instrument/deploy*") | .uses' | cut -d @ -f 2
+        else
+          printf '%s\n' "$ACTION_VERSION"
+        fi | while IFS= read -r line || [ -n "$line" ]; do
+          printf 'version=%s\n' "$(printf '%s' "$line" | tr -d '\n\r')"
+        done >> "$GITHUB_OUTPUT"
+    - name: "Determine version comment"
+      id: determine-instrumentation-version-comment
+      shell: bash
+      env:
+        ACTION_VERSION: ${{ inputs.action_version }}
+        SELF_PATH: ${{ steps.find-self.outputs.path }}
+      run: |
+        comment=
+        if [ "$ACTION_VERSION" = same ]; then
+          comment="$(grep -E '/actions/instrument/deploy[^@[:space:]]*@' "$SELF_PATH" | sed -n 's/.*# *//p' | head -n 1 || true)"
+        elif printf '%s\n' "$ACTION_VERSION" | grep -qE '^v[0-9]'; then
+          comment="$ACTION_VERSION"
+        fi
+        comment="$(printf '%s' "$comment" | tr -d '\n\r')"
+        [ -z "$comment" ] || printf 'comment=# %s\n' "$comment" >> "$GITHUB_OUTPUT"
+    - name: Canonicalize
+      shell: bash
+      env:
+        WORKFLOWS_DIRECTORY: ${{ inputs.workflows_directory }}
+        ACTION_REPO: ${{ steps.determine-repository.outputs.repository }}
+      run: |
+        (ls "$WORKFLOWS_DIRECTORY"/*.yaml "$WORKFLOWS_DIRECTORY"/*.yml 2> /dev/null || true) | while read -r workflow_file; do
+          for repository in plengauer/opentelemetry-github plengauer/opentelemetry-bash plengauer/opentelemetry-shell plengauer/opentelemetry-thoth plengauer/thoth plengauer/Thoth; do
+            sed -i 's~'"$repository"'~'"$ACTION_REPO"'~g' "$workflow_file"
+          done
+        done
+    - name: "Find workflow-level observability"
+      id: find-workflow-level-instrumentation
+      shell: bash
+      env:
+        WORKFLOWS_DIRECTORY: ${{ inputs.workflows_directory }}
+      run: |
+        (ls "$WORKFLOWS_DIRECTORY"/*.yaml "$WORKFLOWS_DIRECTORY"/*.yml 2> /dev/null || true) | while read -r workflow_file; do
+          cat "$workflow_file" | yq .on.workflow_run.workflows 2> /dev/null | grep -qv '^null$' && cat "$workflow_file" | yq .jobs.*.steps[].uses | grep -q /actions/instrument/workflow && printf 'path=%s\n' "$(printf '%s' "$workflow_file" | tr -d '\n\r')" >> "$GITHUB_OUTPUT" && break || true
+        done
+    - name: "Find check-suite-level observability"
+      id: find-check-suite-level-instrumentation
+      shell: bash
+      env:
+        WORKFLOWS_DIRECTORY: ${{ inputs.workflows_directory }}
+      run: |
+        (ls "$WORKFLOWS_DIRECTORY"/*.yaml "$WORKFLOWS_DIRECTORY"/*.yml 2> /dev/null || true) | while read -r workflow_file; do
+          cat "$workflow_file" | yq .on.check_suite 2> /dev/null | grep -qv '^null$' && cat "$workflow_file" | yq .jobs.*.steps[].uses | grep -q /actions/instrument/checksuite && printf 'path=%s\n' "$(printf '%s' "$workflow_file" | tr -d '\n\r')" >> "$GITHUB_OUTPUT" && break || true
+        done
+    - name: "Find repository-level observability"
+      id: find-repository-level-instrumentation
+      shell: bash
+      env:
+        WORKFLOWS_DIRECTORY: ${{ inputs.workflows_directory }}
+      run: |
+        (ls "$WORKFLOWS_DIRECTORY"/*.yaml "$WORKFLOWS_DIRECTORY"/*.yml 2> /dev/null || true) | while read -r workflow_file; do
+          cat "$workflow_file" | yq .jobs.*.steps[].uses | grep -q /actions/instrument/repository && printf 'path=%s\n' "$(printf '%s' "$workflow_file" | tr -d '\n\r')" >> "$GITHUB_OUTPUT" && break || true
+        done
+
+    - name: "Deploy workflow-level observability"
+      if: ${{ inputs.workflow_level_instrumentation == 'true' && steps.find-workflow-level-instrumentation.outputs.path == null }}
+      shell: bash
+      env:
+        WORKFLOWS_DIRECTORY: ${{ inputs.workflows_directory }}
+        WORKFLOW_LEVEL_FILE_NAME: ${{ inputs.workflow_level_instrumentation_file_name }}
+        WORKFLOW_LEVEL_WORKFLOW_NAME: ${{ inputs.workflow_level_instrumentation_workflow_name }}
+        SELF_PATH: ${{ steps.find-self.outputs.path }}
+        ACTION_REPO: ${{ steps.determine-repository.outputs.repository }}
+        INSTRUMENTATION_VERSION: ${{ steps.determine-instrumentation-version.outputs.version }}
+      run: |
+        echo 'name: '"$WORKFLOW_LEVEL_WORKFLOW_NAME"'
+        on:
+          workflow_run:
+            workflows: []
+            types:
+              - completed
+        jobs:
+          export:
+            runs-on: ubuntu-latest
+            steps:
+              - uses: '"$ACTION_REPO"'/actions/instrument/workflow@'"$INSTRUMENTATION_VERSION"'
+        ' > "$WORKFLOWS_DIRECTORY/$WORKFLOW_LEVEL_FILE_NAME"
+        cat "$SELF_PATH" | yq '.jobs[].steps[] | select(.uses == "'"$ACTION_REPO"'/actions/instrument/deploy*") | .env // {} | keys[]' | { grep '^OTEL_' || true; } | while read -r key; do
+          value="$(cat "$SELF_PATH" | yq '.jobs[].steps[] | select(.uses == "'"$ACTION_REPO"'/actions/instrument/deploy*") | .env.'"$key")"
+          yq -i '.jobs[].steps[0].env.'"$key"' = "'"$value"'"' "$WORKFLOWS_DIRECTORY/$WORKFLOW_LEVEL_FILE_NAME"
+        done
+    - name: "Deploy workflow-level startup optimization"
+      if: ${{ inputs.workflow_level_instrumentation == 'true' && inputs.workflow_level_instrumentation_use_container == 'true' }}
+      shell: bash
+      env:
+        WORKFLOWS_DIRECTORY: ${{ inputs.workflows_directory }}
+        WORKFLOW_LEVEL_FILE_NAME: ${{ inputs.workflow_level_instrumentation_file_name }}
+        WORKFLOW_LEVEL_PATH: ${{ steps.find-workflow-level-instrumentation.outputs.path }}
+        INSTRUMENTATION_VERSION: ${{ steps.determine-instrumentation-version.outputs.version }}
+        REPOSITORY_OWNER: ${{ github.repository_owner }}
+        GITHUB_TOKEN_INPUT: ${{ inputs.github_token }}
+      run: |
+        if [ -w "$WORKFLOW_LEVEL_PATH" ]; then path="$WORKFLOW_LEVEL_PATH"; else path="$WORKFLOWS_DIRECTORY/$WORKFLOW_LEVEL_FILE_NAME"; fi
+        if cat "$path" | yq '.jobs.export.container' | grep -q '^null$'; then
+          name=opentelemetry-github-workflow-instrumentation-runner
+          version="$INSTRUMENTATION_VERSION"
+          [ "$version" != main ] || exit 0
+          image=ghcr.io/"$REPOSITORY_OWNER"/"$name":"$version"
+          if curl -s --fail --retry 8 --header "Authorization: Bearer $GITHUB_TOKEN_INPUT" "${GITHUB_API_URL:-https://api.github.com}"/users/"$REPOSITORY_OWNER"/packages/container/"$name"/versions | jq .[].metadata.container.tags[] -r | grep -qE '^'"$version"'$' \
+            || (type docker 1> /dev/null 2> /dev/null && sudo docker pull "$image"); then
+            yq -i ".jobs.export.container = \"$image\"" "$path" && exit 0
+          fi
+          echo ::warning::'Runner image '"$image"' is unavailable, skipping configuration since it its only for optimization. A common cause for this is that the package is not publicly visible in the ghcr. This needs to be configured manually. Another possible cause is that it cannot be identified (no docker command available and token cannot read packages)'
+        fi
+    - name: "Update workflow-level observability triggers"
+      if: ${{ inputs.workflow_level_instrumentation == 'true' }}
+      shell: bash
+      env:
+        WORKFLOWS_DIRECTORY: ${{ inputs.workflows_directory }}
+        WORKFLOW_LEVEL_FILE_NAME: ${{ inputs.workflow_level_instrumentation_file_name }}
+        CHECK_SUITE_INSTRUMENTATION_FILE_NAME: ${{ inputs.check_suite_instrumentation_file_name }}
+        REPOSITORY_LEVEL_FILE_NAME: ${{ inputs.repository_level_instrumentation_file_name }}
+        WORKFLOW_LEVEL_PATH: ${{ steps.find-workflow-level-instrumentation.outputs.path }}
+        CHECK_SUITE_LEVEL_PATH: ${{ steps.find-check-suite-level-instrumentation.outputs.path }}
+        REPOSITORY_LEVEL_PATH: ${{ steps.find-repository-level-instrumentation.outputs.path }}
+        WORKFLOW_LEVEL_EXCLUDE: ${{ inputs.workflow_level_instrumentation_exclude }}
+        GITHUB_TOKEN_INPUT: ${{ inputs.github_token }}
+        REPOSITORY_NAME: ${{ github.repository }}
+      run: |
+        if [ -w "$WORKFLOW_LEVEL_PATH" ]; then path="$WORKFLOW_LEVEL_PATH"; else path="$WORKFLOWS_DIRECTORY/$WORKFLOW_LEVEL_FILE_NAME"; fi
+        names_file="$(mktemp)"
+        {
+          (ls "$WORKFLOWS_DIRECTORY"/*.yaml "$WORKFLOWS_DIRECTORY"/*.yml 2> /dev/null || true) | while read -r workflow_file; do
+            name="$(cat "$workflow_file" | yq .name || true)"
+            if [ "$name" = "null" ] || [ -z "$name" ]; then
+              echo "$workflow_file"
+            else
+              echo "$name"
+            fi
+          done \
+            | ([ -n "$WORKFLOW_LEVEL_EXCLUDE" ] && grep -qvF "$(echo "$WORKFLOW_LEVEL_EXCLUDE" | tr ',' '\n' | tr ':' '\n' | tr ';' '\n')" || cat) \
+            | grep -vF "$([ -r "$WORKFLOW_LEVEL_PATH" ] && cat "$WORKFLOW_LEVEL_PATH" | yq .name || cat "$WORKFLOWS_DIRECTORY/$WORKFLOW_LEVEL_FILE_NAME" | yq .name)" \
+            | grep -vF "$([ -r "$CHECK_SUITE_LEVEL_PATH" ] && cat "$CHECK_SUITE_LEVEL_PATH" | yq .name || cat "$WORKFLOWS_DIRECTORY/$CHECK_SUITE_INSTRUMENTATION_FILE_NAME" | yq .name)" \
+            | grep -vF "$([ -r "$REPOSITORY_LEVEL_PATH" ] && cat "$REPOSITORY_LEVEL_PATH" | yq .name || cat "$WORKFLOWS_DIRECTORY/$REPOSITORY_LEVEL_FILE_NAME" | yq .name)"
+          seq 1 10 | xargs -I '{}' curl -s --fail --retry 8 --header "Authorization: Bearer $GITHUB_TOKEN_INPUT" "${GITHUB_API_URL:-https://api.github.com}"/repos/"$REPOSITORY_NAME"/actions/workflows'?per_page=100&page={}' | jq '.workflows[] | select(.path | startswith("dynamic/")) | .name' -r
+          echo Copilot # this one should be prefilled because it's very common and new
+          echo Copilot code review # this one should be prefilled because it's very common and new
+          echo Copilot cloud agent # this one should be prefilled because it needs deferred export
+          echo Claude # this one should be prefilled because it needs deferred export
+          echo OpenAI Codex # this one should be prefilled because it needs deferred export
+        } | sort -u > "$names_file"
+        names=""
+        while IFS= read -r line; do
+          line="\"${line%$'\r'}\""
+          [ -n "$names" ] && names="${names}, ${line}" || names="$line"
+        done < "$names_file"
+        yq -i ".on.workflow_run.workflows = [${names}]" "$path"
+
+    - name: "Annotate workflow-level observability trigger"
+      if: ${{ inputs.workflow_level_instrumentation == 'true' }}
+      shell: bash
+      env:
+        WORKFLOWS_DIRECTORY: ${{ inputs.workflows_directory }}
+        WORKFLOW_LEVEL_FILE_NAME: ${{ inputs.workflow_level_instrumentation_file_name }}
+        WORKFLOW_LEVEL_PATH: ${{ steps.find-workflow-level-instrumentation.outputs.path }}
+      run: |
+        if [ -w "$WORKFLOW_LEVEL_PATH" ]; then path="$WORKFLOW_LEVEL_PATH"; else path="$WORKFLOWS_DIRECTORY/$WORKFLOW_LEVEL_FILE_NAME"; fi
+        sed -i -E '/^[[:space:]]*workflow_run:/ { /zizmor: ignore\[.*dangerous-triggers/! { s/zizmor: ignore\[([^]]*)\]/zizmor: ignore[\1,dangerous-triggers]/; /zizmor: ignore\[/! s/[[:space:]]*$/ # zizmor: ignore[dangerous-triggers] No untrusted code is run./; } }' "$path"
+
+    - name: "Deploy check suite-level instrumentation"
+      if: ${{ inputs.check_suite_level_instrumentation == 'true' && steps.find-check-suite-level-instrumentation.outputs.path == null }}
+      shell: bash
+      env:
+        WORKFLOWS_DIRECTORY: ${{ inputs.workflows_directory }}
+        CHECK_SUITE_LEVEL_FILE_NAME: ${{ inputs.check_suite_level_instrumentation_file_name }}
+        SELF_PATH: ${{ steps.find-self.outputs.path }}
+        ACTION_REPO: ${{ steps.determine-repository.outputs.repository }}
+        INSTRUMENTATION_VERSION: ${{ steps.determine-instrumentation-version.outputs.version }}
+      run: |
+        path="$WORKFLOWS_DIRECTORY/$CHECK_SUITE_LEVEL_FILE_NAME"
+        echo 'name: OpenTelemetry
+        on:
+          check_suite:
+            types:
+              - completed
+        jobs:
+          export:
+            if: github.event.check_suite.app.slug != '"'"'github-actions'"'"'
+            runs-on: ubuntu-latest
+            permissions:
+              checks: read
+            steps:
+              - uses: '"$ACTION_REPO"'/actions/instrument/checksuite@'"$INSTRUMENTATION_VERSION"'
+        ' > "$path"
+        cat "$SELF_PATH" | yq '.jobs[].steps[] | select(.uses == "'"$ACTION_REPO"'/actions/instrument/deploy*") | .env // {} | keys[]' | { grep '^OTEL_' || true; } | while read -r key; do
+          value="$(cat "$SELF_PATH" | yq '.jobs[].steps[] | select(.uses == "'"$ACTION_REPO"'/actions/instrument/deploy*") | .env.'"$key")"
+          yq -i '.jobs[].steps[0].env.'"$key"' = "'"$value"'"' "$path"
+        done
+    - name: "Deploy check suite-level startup optimization"
+      if: ${{ inputs.check_suite_level_instrumentation == 'true' && inputs.check_suite_level_instrumentation_use_container == 'true' }}
+      shell: bash
+      env:
+        WORKFLOWS_DIRECTORY: ${{ inputs.workflows_directory }}
+        CHECK_SUITE_INSTRUMENTATION_FILE_NAME: ${{ inputs.check_suite_instrumentation_file_name }}
+        CHECK_SUITE_LEVEL_PATH: ${{ steps.find-check-suite-level-instrumentation.outputs.path }}
+        INSTRUMENTATION_VERSION: ${{ steps.determine-instrumentation-version.outputs.version }}
+        REPOSITORY_OWNER: ${{ github.repository_owner }}
+        GITHUB_TOKEN_INPUT: ${{ inputs.github_token }}
+      run: |
+        if [ -w "$CHECK_SUITE_LEVEL_PATH" ]; then path="$CHECK_SUITE_LEVEL_PATH"; else path="$WORKFLOWS_DIRECTORY/$CHECK_SUITE_INSTRUMENTATION_FILE_NAME"; fi
+        if cat "$path" | yq '.jobs.export.container' | grep -q '^null$'; then
+          name=opentelemetry-github-workflow-instrumentation-runner
+          version="$INSTRUMENTATION_VERSION"
+          [ "$version" != main ] || exit 0
+          image=ghcr.io/"$REPOSITORY_OWNER"/"$name":"$version"
+          if curl -s --fail --retry 8 --header "Authorization: Bearer $GITHUB_TOKEN_INPUT" "${GITHUB_API_URL:-https://api.github.com}"/users/"$REPOSITORY_OWNER"/packages/container/"$name"/versions | jq .[].metadata.container.tags[] -r | grep -qE '^'"$version"'$' \
+            || (type docker 1> /dev/null 2> /dev/null && sudo docker pull "$image"); then
+            yq -i ".jobs.export.container = \"$image\"" "$path" && exit 0
+          fi
+          echo ::warning::'Runner image '"$image"' is unavailable, skipping configuration since it its only for optimization. A common cause for this is that the package is not publicly visible in the ghcr. This needs to be configured manually. Another possible cause is that it cannot be identified (no docker command available and token cannot read packages)'
+        fi
+
+    - name: "Deploy repository-level instrumentation"
+      if: ${{ inputs.repository_level_instrumentation == 'true' && steps.find-repository-level-instrumentation.outputs.path == null }}
+      shell: bash
+      env:
+        WORKFLOWS_DIRECTORY: ${{ inputs.workflows_directory }}
+        REPOSITORY_LEVEL_FILE_NAME: ${{ inputs.repository_level_instrumentation_file_name }}
+        SELF_PATH: ${{ steps.find-self.outputs.path }}
+        ACTION_REPO: ${{ steps.determine-repository.outputs.repository }}
+        INSTRUMENTATION_VERSION: ${{ steps.determine-instrumentation-version.outputs.version }}
+      run: |
+        path="$WORKFLOWS_DIRECTORY/$REPOSITORY_LEVEL_FILE_NAME"
+        echo 'name: OpenTelemetry
+        on:
+          pull_request:
+            types: [ opened, reopened, closed ]
+          pull_request_review:
+            types: [ submitted ]
+          create:
+          delete:
+          push:
+        jobs:
+          export:
+            runs-on: ubuntu-latest
+            permissions:
+              contents: read
+            steps:
+              - uses: '"$ACTION_REPO"'/actions/instrument/repository@'"$INSTRUMENTATION_VERSION"'
+        ' > "$path"
+        cat "$SELF_PATH" | yq '.jobs[].steps[] | select(.uses == "'"$ACTION_REPO"'/actions/instrument/deploy*") | .env // {} | keys[]' | { grep '^OTEL_' || true; } | while read -r key; do
+          value="$(cat "$SELF_PATH" | yq '.jobs[].steps[] | select(.uses == "'"$ACTION_REPO"'/actions/instrument/deploy*") | .env.'"$key")"
+          yq -i '.jobs[].steps[0].env.'"$key"' = "'"$value"'"' "$path"
+        done
+    - name: "Deploy repository-level startup optimization"
+      if: ${{ inputs.repository_level_instrumentation == 'true' && inputs.repository_level_instrumentation_use_container == 'true' }}
+      shell: bash
+      env:
+        WORKFLOWS_DIRECTORY: ${{ inputs.workflows_directory }}
+        REPOSITORY_LEVEL_FILE_NAME: ${{ inputs.repository_level_instrumentation_file_name }}
+        REPOSITORY_LEVEL_PATH: ${{ steps.find-repository-level-instrumentation.outputs.path }}
+        INSTRUMENTATION_VERSION: ${{ steps.determine-instrumentation-version.outputs.version }}
+        REPOSITORY_OWNER: ${{ github.repository_owner }}
+        GITHUB_TOKEN_INPUT: ${{ inputs.github_token }}
+      run: |
+        if [ -w "$REPOSITORY_LEVEL_PATH" ]; then path="$REPOSITORY_LEVEL_PATH"; else path="$WORKFLOWS_DIRECTORY/$REPOSITORY_LEVEL_FILE_NAME"; fi
+        if cat "$path" | yq '.jobs.export.container' | grep -q '^null$'; then
+          name=opentelemetry-github-workflow-instrumentation-runner
+          version="$INSTRUMENTATION_VERSION"
+          [ "$version" != main ] || exit 0
+          image=ghcr.io/"$REPOSITORY_OWNER"/"$name":"$version"
+          if curl -s --fail --retry 8 --header "Authorization: Bearer $GITHUB_TOKEN_INPUT" "${GITHUB_API_URL:-https://api.github.com}"/users/"$REPOSITORY_OWNER"/packages/container/"$name"/versions | jq .[].metadata.container.tags[] -r | grep -qE '^'"$version"'$' \
+            || (type docker 1> /dev/null 2> /dev/null && sudo docker pull "$image"); then
+            yq -i ".jobs.export.container = \"$image\"" "$path" && exit 0
+          fi
+          echo ::warning::'Runner image '"$image"' is unavailable, skipping configuration since it its only for optimization. A common cause for this is that the package is not publicly visible in the ghcr. This needs to be configured manually. Another possible cause is that it cannot be identified (no docker command available and token cannot read packages)'
+        fi
+
+    - name: "Deploy Copilot Setup"
+      if: ${{ inputs.job_level_instrumentation == 'true' && inputs.job_level_instrumentation_copilot == 'true' }}
+      shell: bash
+      env:
+        WORKFLOWS_DIRECTORY: ${{ inputs.workflows_directory }}
+      run: |
+        if [ -r "$WORKFLOWS_DIRECTORY"/copilot-setup-steps.yml ]; then exit 0; fi
+        echo '
+        name: Copilot setup steps
+        on:
+          push:
+            paths:
+              - .github/workflows/copilot-setup-steps.yml
+        jobs:
+          copilot-setup-steps:
+            runs-on: ubuntu-latest
+            steps:
+              - run: |
+                  :' > "$WORKFLOWS_DIRECTORY"/copilot-setup-steps.yml
+    - name: "Deploy job-level instrumentation"
+      if: ${{ inputs.job_level_instrumentation == 'true' }}
+      shell: bash
+      env:
+        WORKFLOWS_DIRECTORY: ${{ inputs.workflows_directory }}
+        WORKFLOW_LEVEL_FILE_NAME: ${{ inputs.workflow_level_instrumentation_file_name }}
+        WORKFLOW_LEVEL_PATH: ${{ steps.find-workflow-level-instrumentation.outputs.path }}
+        JOB_LEVEL_EXCLUDE: ${{ inputs.job_level_instrumentation_exclude }}
+        SELF_PATH: ${{ steps.find-self.outputs.path }}
+        ACTION_REPO: ${{ steps.determine-repository.outputs.repository }}
+        INSTRUMENTATION_VERSION: ${{ steps.determine-instrumentation-version.outputs.version }}
+      run: |
+        (ls "$WORKFLOWS_DIRECTORY"/*.yaml "$WORKFLOWS_DIRECTORY"/*.yml 2> /dev/null || true) | while read -r workflow_file; do
+          [ -n "$JOB_LEVEL_EXCLUDE" ] && cat "$workflow_file" | yq .name | grep -qF "$(echo "$JOB_LEVEL_EXCLUDE" | tr ',' '\n' | tr ':' '\n' | tr ';' '\n')" && continue || true
+          [ "$workflow_file" != "$WORKFLOW_LEVEL_PATH" ] || continue
+          [ "$workflow_file" != "$WORKFLOWS_DIRECTORY/$WORKFLOW_LEVEL_FILE_NAME" ] || continue
+          cat "$workflow_file" | yq '.jobs | keys[]' | while read -r job_name; do
+            cat "$workflow_file" | yq ".jobs.$job_name.steps" | grep -q '^null$' && continue || true
+            cat "$workflow_file" | yq ".jobs.$job_name.container" | grep -q '^null$' || continue
+            if [ -n "$(cat "$workflow_file" | yq ".jobs.$job_name.steps[] | select(.uses == \"$ACTION_REPO/actions/instrument/workflow@*\") | .uses")" ]; then continue; fi
+            if [ -n "$(cat "$workflow_file" | yq ".jobs.$job_name.steps[] | select(.uses == \"$ACTION_REPO/actions/instrument/checksuite@*\") | .uses")" ]; then continue; fi
+            if [ -n "$(cat "$workflow_file" | yq ".jobs.$job_name.steps[] | select(.uses == \"$ACTION_REPO/actions/instrument/repository@*\") | .uses")" ]; then continue; fi
+            if [ -n "$(cat "$workflow_file" | yq ".jobs.$job_name.steps[] | select(.uses == \"$ACTION_REPO/actions/instrument/job@*\") | .uses")" ]; then continue; fi
+            yq -i ".jobs.$job_name.steps |= ([{ \"uses\": \"$ACTION_REPO/actions/instrument/job@$INSTRUMENTATION_VERSION\" }] + .)" "$workflow_file"
+            cat "$SELF_PATH" | yq '.jobs[].steps[] | select(.uses == "'"$ACTION_REPO"'/actions/instrument/deploy*") | .env // {} | keys[]' | { grep '^OTEL_' || true; } | while read -r key; do
+              yq -i ".jobs.$job_name.steps[0].env.$key = \"$(cat "$SELF_PATH" | yq '.jobs[].steps[] | select(.uses == "'"$ACTION_REPO"'/actions/instrument/deploy*") | .env.'"$key")\"" "$workflow_file"
+            done
+          done
+        done
+    - name: "Configure job-level instrumentation only job"
+      if: ${{ inputs.job_level_instrumentation == 'true' }}
+      shell: bash
+      env:
+        WORKFLOWS_DIRECTORY: ${{ inputs.workflows_directory }}
+        WORKFLOW_LEVEL_FILE_NAME: ${{ inputs.workflow_level_instrumentation_file_name }}
+        WORKFLOW_LEVEL_PATH: ${{ steps.find-workflow-level-instrumentation.outputs.path }}
+        WORKFLOW_LEVEL_INSTRUMENTATION: ${{ inputs.workflow_level_instrumentation }}
+        WORKFLOW_LEVEL_EXCLUDE: ${{ inputs.workflow_level_instrumentation_exclude }}
+        SELF_PATH: ${{ steps.find-self.outputs.path }}
+        ACTION_REPO: ${{ steps.determine-repository.outputs.repository }}
+      run: |
+        # A job that is the one and only job of its workflow runs the workflow-level instrumentation itself at its very end,
+        # instead of the separate workflow-level instrumentation workflow (saving the scheduling of an extra job).
+        # This is only safe if that job is guaranteed to be the last one of the workflow run, so only for single-job workflows.
+        if [ -w "$WORKFLOW_LEVEL_PATH" ]; then workflow_level_path="$WORKFLOW_LEVEL_PATH"; else workflow_level_path="$WORKFLOWS_DIRECTORY/$WORKFLOW_LEVEL_FILE_NAME"; fi
+        deferred=false
+        cat "$SELF_PATH" | yq '.jobs[].steps[] | select(.uses == "'"$ACTION_REPO"'/actions/instrument/deploy*") | .env // {} | to_entries[] | select(.key == "OTEL_LOGS_EXPORTER" or .key == "OTEL_METRICS_EXPORTER" or .key == "OTEL_TRACES_EXPORTER") | .value' | grep -q '^deferred$' && deferred=true || true
+        (ls "$WORKFLOWS_DIRECTORY"/*.yaml "$WORKFLOWS_DIRECTORY"/*.yml 2> /dev/null || true) | while read -r workflow_file; do
+          [ "$workflow_file" != "$WORKFLOW_LEVEL_PATH" ] || continue
+          [ "$workflow_file" != "$WORKFLOWS_DIRECTORY/$WORKFLOW_LEVEL_FILE_NAME" ] || continue
+          workflow_name="$(cat "$workflow_file" | yq .name || true)"
+          if [ "$workflow_name" = null ] || [ -z "$workflow_name" ]; then workflow_name="$workflow_file"; fi
+          cat "$workflow_file" | yq '.jobs | keys[]' | while read -r job_name; do
+            if [ -z "$(cat "$workflow_file" | yq '.jobs.'"$job_name"'.steps[] | select(.uses == "'"$ACTION_REPO"'/actions/instrument/job@*") | .uses' 2> /dev/null)" ]; then continue; fi
+            only_job=true
+            [ "$WORKFLOW_LEVEL_INSTRUMENTATION" = true ] && [ -w "$workflow_level_path" ] || only_job=false # nothing to run otherwise
+            [ -z "$WORKFLOW_LEVEL_EXCLUDE" ] || ! printf '%s' "$workflow_name" | grep -qF "$(echo "$WORKFLOW_LEVEL_EXCLUDE" | tr ',' '\n' | tr ':' '\n' | tr ';' '\n')" || only_job=false # excluded from workflow-level instrumentation
+            [ "$deferred" = false ] || only_job=false # deferred export needs a later workflow to forward the data
+            [ "$workflow_file" != '.github/workflows/copilot-setup-steps.yml' ] || only_job=false # its steps are embedded into a dynamic workflow
+            [ "$(cat "$workflow_file" | yq '.jobs | length')" = 1 ] || only_job=false # other jobs may still be running or yet to run
+            ! cat "$workflow_file" | yq -o=json '.on' | jq -e 'if type == "object" then has("workflow_call") elif type == "array" then index("workflow_call") != null else . == "workflow_call" end' > /dev/null || only_job=false # the job may be part of a bigger workflow run
+            [ "$(cat "$workflow_file" | yq ".jobs.$job_name.strategy")" = null ] || only_job=false # a matrix may spawn multiple jobs
+            [ "$(cat "$workflow_file" | yq ".jobs.$job_name[\"if\"]")" = null ] || only_job=false # the job may not run at all
+            cat "$workflow_file" | yq ".jobs.$job_name[\"runs-on\"]" | grep -qE '^ubuntu-[a-z0-9.-]+$' || only_job=false # job-level instrumentation only runs on linux
+            if [ "$only_job" = true ]; then
+              yq -i '(.jobs.'"$job_name"'.steps[] | select(.uses == "'"$ACTION_REPO"'/actions/instrument/job@*")).with.only_job = true' "$workflow_file"
+              WORKFLOW_NAME="$workflow_name" yq -i 'del(.on.workflow_run.workflows[] | select(. == strenv(WORKFLOW_NAME)))' "$workflow_level_path"
+            elif [ "$(cat "$workflow_file" | yq '.jobs.'"$job_name"'.steps[] | select(.uses == "'"$ACTION_REPO"'/actions/instrument/job@*") | .with.only_job')" != null ]; then
+              yq -i 'del((.jobs.'"$job_name"'.steps[] | select(.uses == "'"$ACTION_REPO"'/actions/instrument/job@*")).with.only_job)' "$workflow_file"
+              yq -i 'del(.jobs.'"$job_name"'.steps[] | select(.uses == "'"$ACTION_REPO"'/actions/instrument/job@*") | select(.with | length == 0) | .with)' "$workflow_file"
+            fi
+          done
+        done
+    - name: "Configure job-level instrumentation secret redaction"
+      if: ${{ inputs.job_level_instrumentation == 'true' }}
+      shell: bash
+      env:
+        WORKFLOWS_DIRECTORY: ${{ inputs.workflows_directory }}
+        ACTION_REPO: ${{ steps.determine-repository.outputs.repository }}
+        SECRET_REDACTION_STRATEGY: ${{ inputs.job_level_instrumentation_secret_redaction_strategy }}
+      run: |
+        (ls "$WORKFLOWS_DIRECTORY"/*.yaml "$WORKFLOWS_DIRECTORY"/*.yml 2> /dev/null || true) | while read -r workflow_file; do
+          cat "$workflow_file" | yq '.jobs | keys[]' | while read -r job_name; do
+            cat "$workflow_file" | yq ".jobs.$job_name.steps" | grep -qvF null || continue
+            if [ -z "$(cat "$workflow_file" | yq '.jobs.'"$job_name"'.steps[] | select(.uses == "'"$ACTION_REPO"'/actions/instrument/job@*") | .uses')" ]; then continue; fi
+            job_level_instrumentation_secret_redaction_strategy="$SECRET_REDACTION_STRATEGY"
+            if [ "$workflow_file" = '.github/workflows/copilot-setup-steps.yml' ]; then job_level_instrumentation_secret_redaction_strategy=none; fi
+            case "$job_level_instrumentation_secret_redaction_strategy" in
+              # yamllint disable rule:line-length
+              none)  [ "$(cat "$workflow_file" | yq '.jobs.'"$job_name"'.steps[] | select(.uses == "'"$ACTION_REPO"'/actions/instrument/job@*") | .with.secrets_to_redact')" = null ] || yq -i 'del(.jobs.'"$job_name"'.steps[] | select(.uses == "'"$ACTION_REPO"'/actions/instrument/job@*").with.secrets_to_redact)' "$workflow_file";;
+              list)  [ "$(cat "$workflow_file" | yq '.jobs.'"$job_name"'.steps[] | select(.uses == "'"$ACTION_REPO"'/actions/instrument/job@*") | .with.secrets_to_redact')" = "$(cat "$workflow_file" | yq '.jobs.'"$job_name"'.steps[] | select(.uses != "'"$ACTION_REPO"'/actions/instrument/job@*")' | { echo JHt7IGdpdGh1Yi50b2tlbiB9fQo= | base64 -d; grep -oE "$(echo XCR7e1tefV0qW1s6Ymxhbms6XV0qc2VjcmV0c1wuW2EtekEtWjAtOV8uLV0rW1s6Ymxhbms6XV0qW159XSp9fQ== | base64 -d)" || true; } | sort -u | jq --raw-input --slurp 'split("\n") | .[0:-1]' -c)" ] || yq -i '(.jobs.'"$job_name"'.steps[] | select(.uses == "'"$ACTION_REPO"'/actions/instrument/job@*")).with.secrets_to_redact = "'"$(cat "$workflow_file" | yq '.jobs.'"$job_name"'.steps[] | select(.uses != "'"$ACTION_REPO"'/actions/instrument/job@*")' | { echo JHt7IGdpdGh1Yi50b2tlbiB9fQo= | base64 -d; grep -oE "$(echo XCR7e1tefV0qW1s6Ymxhbms6XV0qc2VjcmV0c1wuW2EtekEtWjAtOV8uLV0rW1s6Ymxhbms6XV0qW159XSp9fQ== | base64 -d)" || true; } | sort -u | jq --raw-input --slurp 'split("\n") | .[0:-1]' -c | sed 's/"/\\"/g')"'"' "$workflow_file";;
+              plain) [ "$(cat "$workflow_file" | yq '.jobs.'"$job_name"'.steps[] | select(.uses == "'"$ACTION_REPO"'/actions/instrument/job@*") | .with.secrets_to_redact')" = "$(cat "$workflow_file" | yq '.jobs.'"$job_name"'.steps[] | select(.uses != "'"$ACTION_REPO"'/actions/instrument/job@*")' | { echo JHt7IGdpdGh1Yi50b2tlbiB9fQo= | base64 -d; grep -oE "$(echo XCR7e1tefV0qW1s6Ymxhbms6XV0qc2VjcmV0c1wuW2EtekEtWjAtOV8uLV0rW1s6Ymxhbms6XV0qW159XSp9fQ== | base64 -d)" || true; } | sort -u | jq --raw-input --slurp 'split("\n") | .[0:-1]' -c)" ] || yq -i '(.jobs.'"$job_name"'.steps[] | select(.uses == "'"$ACTION_REPO"'/actions/instrument/job@*")).with.secrets_to_redact = "'"$(cat "$workflow_file" | yq '.jobs.'"$job_name"'.steps[] | select(.uses != "'"$ACTION_REPO"'/actions/instrument/job@*")' | { echo JHt7IGdpdGh1Yi50b2tlbiB9fQo= | base64 -d; grep -oE "$(echo XCR7e1tefV0qW1s6Ymxhbms6XV0qc2VjcmV0c1wuW2EtekEtWjAtOV8uLV0rW1s6Ymxhbms6XV0qW159XSp9fQ== | base64 -d)" || true; } | sort -u | jq --raw-input --slurp 'split("\n") | .[0:-1]' | jq .[] -r | sed 's/"/\\"/g')"'"' "$workflow_file";;
+               all)  [ "$(cat "$workflow_file" | yq '.jobs.'"$job_name"'.steps[] | select(.uses == "'"$ACTION_REPO"'/actions/instrument/job@*") | .with.secrets_to_redact')" = "$(echo JHt7IHRvSlNPTihzZWNyZXRzKSB9fQo= | base64 -d)" ] || yq -i 'del((.jobs.'"$job_name"'.steps[] | select(.uses == "'"$ACTION_REPO"'/actions/instrument/job@*")).with.secrets_to_redact) | (.jobs.'"$job_name"'.steps[] | select(.uses == "'"$ACTION_REPO"'/actions/instrument/job@*")).with.secrets_to_redact = "'"$(echo JHt7IHRvSlNPTihzZWNyZXRzKSB9fQo= | base64 -d)"'"' "$workflow_file";;
+              # yamllint enable rule:line-length
+                 *) echo '::error ::Illegal secret redaction strategy "'"$SECRET_REDACTION_STRATEGY"'"!' && exit 1;;
+            esac
+          done
+        done
+    - name: "Configure job-level instrumentation trace detail level"
+      if: ${{ inputs.job_level_instrumentation == 'true' && inputs.job_level_trace_detail_level != '' }}
+      shell: bash
+      env:
+        WORKFLOWS_DIRECTORY: ${{ inputs.workflows_directory }}
+        ACTION_REPO: ${{ steps.determine-repository.outputs.repository }}
+        TRACE_DETAIL_LEVEL: ${{ inputs.job_level_trace_detail_level }}
+      run: |
+        case "$TRACE_DETAIL_LEVEL" in low|medium|high|max) ;; *) echo "::error::Unsupported trace detail level: $TRACE_DETAIL_LEVEL"; exit 1 ;; esac
+        (ls "$WORKFLOWS_DIRECTORY"/*.yaml "$WORKFLOWS_DIRECTORY"/*.yml 2> /dev/null || true) | while read -r workflow_file; do
+          cat "$workflow_file" | yq '.jobs | keys[]' | while read -r job_name; do
+            cat "$workflow_file" | yq ".jobs.$job_name.steps" | grep -qvF null || continue
+            if [ -z "$(cat "$workflow_file" | yq '.jobs.'"$job_name"'.steps[] | select(.uses == "'"$ACTION_REPO"'/actions/instrument/job@*") | .uses')" ]; then continue; fi
+            yq -i '(.jobs.'"$job_name"'.steps[] | select(.uses == "'"$ACTION_REPO"'/actions/instrument/job@*")).with.trace_detail_level = "'"$TRACE_DETAIL_LEVEL"'"' "$workflow_file"
+          done
+        done
+    - name: "Modify permissions for job-level instrumentations"
+      if: ${{ inputs.job_level_instrumentation == 'true' }}
+      shell: bash
+      env:
+        WORKFLOWS_DIRECTORY: ${{ inputs.workflows_directory }}
+      run: |
+        (ls "$WORKFLOWS_DIRECTORY"/*.yaml "$WORKFLOWS_DIRECTORY"/*.yml 2> /dev/null || true) | while read -r workflow_file; do
+          cat "$workflow_file" | yq '.jobs | keys[]' | while read -r job_name; do
+            cat "$workflow_file" | yq ".jobs.$job_name.steps" | grep -qvF null || continue
+            if [ "$(cat "$workflow_file" | yq ".jobs.$job_name.permissions.actions")" = read ] || [ "$(cat "$workflow_file" | yq ".jobs.$job_name.permissions.actions")" = write ]; then
+              :
+            elif [ "$(cat "$workflow_file" | yq ".permissions.actions")" = read ] || [ "$(cat "$workflow_file" | yq ".permissions.actions")" = write ]; then
+              :
+            elif [ "$(cat "$workflow_file" | yq ".jobs.$job_name.permissions")" != null ]; then
+              yq -i ".jobs.$job_name.permissions.actions = \"read\"" "$workflow_file"
+            elif [ "$(cat "$workflow_file" | yq ".permissions")" != null ]; then
+              yq -i ".permissions.actions = \"read\"" "$workflow_file"
+            else
+              yq -i ".jobs.$job_name.permissions.actions = \"read\"" "$workflow_file"
+            fi
+          done
+        done
+    - name: "Remove explicit trace context declarations for job-level instrumentation"
+      if: ${{ inputs.job_level_instrumentation == 'true' }}
+      shell: bash
+      env:
+        WORKFLOWS_DIRECTORY: ${{ inputs.workflows_directory }}
+      run: |
+        (ls "$WORKFLOWS_DIRECTORY"/*.yaml "$WORKFLOWS_DIRECTORY"/*.yml 2> /dev/null || true) | while read -r workflow_file; do
+          cat "$workflow_file" | yq '.jobs | keys[]' | while read -r job_name; do
+            for key in TRACEPARENT TRACESTATE B3 BAGGAGE; do
+              yq -i "del(.jobs.$job_name.env.$key)" "$workflow_file"
+              yq -i "del(.jobs.$job_name.steps[].env.$key)" "$workflow_file"
+            done
+            yq -i "del(.jobs.$job_name | select(.env | length == 0) | .env)" "$workflow_file"
+            yq -i "del(.jobs.$job_name.steps[] | select(.env | length == 0) | .env)" "$workflow_file"
+          done
+        done
+    - name: "Add trace context inputs to dispatchable workflows"
+      shell: bash
+      env:
+        WORKFLOWS_DIRECTORY: ${{ inputs.workflows_directory }}
+      run: |
+        # only the inputs of the configured propagators, same selection as the SDK (see README)
+        propagators=",${OTEL_PROPAGATORS:-tracecontext,baggage},"
+        (ls "$WORKFLOWS_DIRECTORY"/*.yaml "$WORKFLOWS_DIRECTORY"/*.yml 2> /dev/null || true) | while read -r workflow_file; do
+          [ "$(cat "$workflow_file" | yq '.on | has("workflow_dispatch")' 2> /dev/null)" = true ] || continue
+          for input in traceparent tracestate b3 baggage; do
+            case "$input" in traceparent | tracestate) propagator=tracecontext ;; *) propagator="$input" ;; esac
+            case "$propagators" in *,"$propagator",*) ;; *) continue ;; esac
+            yq -i ".on.workflow_dispatch.inputs.$input |= (. // {\"description\": \"Trace context $input\", \"required\": false, \"type\": \"string\"})" "$workflow_file"
+          done
+        done
+    - name: "Annotate instrumentation action versions"
+      if: ${{ steps.determine-instrumentation-version-comment.outputs.comment != '' }}
+      shell: bash
+      env:
+        WORKFLOWS_DIRECTORY: ${{ inputs.workflows_directory }}
+        INSTRUMENTATION_VERSION: ${{ steps.determine-instrumentation-version.outputs.version }}
+        VERSION_COMMENT: ${{ steps.determine-instrumentation-version-comment.outputs.comment }}
+        ACTION_REPO: ${{ steps.determine-repository.outputs.repository }}
+      run: |
+        version="$INSTRUMENTATION_VERSION"
+        echo "$version" | grep -qE '^[0-9a-f]{40}$' || exit 0
+        comment="$VERSION_COMMENT"
+        (ls "$WORKFLOWS_DIRECTORY"/*.yaml "$WORKFLOWS_DIRECTORY"/*.yml 2> /dev/null || true) | while read -r workflow_file; do
+          for target in workflow checksuite repository job; do
+            sed -i "s~^\([[:space:]]*- uses: $ACTION_REPO/actions/instrument/$target@$version\)\$~\1 $comment~" "$workflow_file"
+          done
+        done
+    - name: "Restore blank lines"
+      shell: bash
+      env:
+        WORKFLOWS_DIRECTORY: ${{ inputs.workflows_directory }}
+      run: |
+        (ls "$WORKFLOWS_DIRECTORY"/*.yaml "$WORKFLOWS_DIRECTORY"/*.yml 2> /dev/null || true) | while read -r workflow_file; do
+          if git diff -U0 -w -b --ignore-blank-lines "$workflow_file" > "$workflow_file".patch && git checkout "$workflow_file"; then
+            if ! patch "$workflow_file" < "$workflow_file".patch; then
+              echo "::error::Failed to restore blank lines in $workflow_file, patch did not apply cleanly"
+              rm -f "$workflow_file".patch "$workflow_file".rej "$workflow_file".orig
+              exit 1
+            fi
+          fi
+          rm -f "$workflow_file".patch "$workflow_file".rej "$workflow_file".orig
+        done
+    - name: Log
+      if: ${{ inputs.dry_run == 'true' }}
+      shell: bash
+      run: |
+        git diff
