@@ -35,6 +35,7 @@ Hardened by [Chainguard](https://www.chainguard.dev) from the upstream action at
 | v5.66.0 | [`v5.66.0`](https://github.com/chainguard-actions/plengauer-Thoth/tree/v5.66.0) | [`5d34a21`](https://github.com/plengauer/Thoth/commit/5d34a21816f798c24f19857225b018a7f2af731f) | [`HARDENING.md`](https://github.com/chainguard-actions/plengauer-Thoth/blob/v5.66.0/HARDENING.md) |
 | v5.67.0 | [`v5.67.0`](https://github.com/chainguard-actions/plengauer-Thoth/tree/v5.67.0) | [`af82b8c`](https://github.com/plengauer/Thoth/commit/af82b8c3e169f06062ac75ffa55f40e221299d36) | [`HARDENING.md`](https://github.com/chainguard-actions/plengauer-Thoth/blob/v5.67.0/HARDENING.md) |
 | v5.68.0 | [`v5.68.0`](https://github.com/chainguard-actions/plengauer-Thoth/tree/v5.68.0) | [`bd10fab`](https://github.com/plengauer/Thoth/commit/bd10fab7b875725ea1cd2dd3c13450fd018df19d) | [`HARDENING.md`](https://github.com/chainguard-actions/plengauer-Thoth/blob/v5.68.0/HARDENING.md) |
+| v5.69.0 | [`v5.69.0`](https://github.com/chainguard-actions/plengauer-Thoth/tree/v5.69.0) | [`c4b54d7`](https://github.com/plengauer/Thoth/commit/c4b54d70bde4e9144ef7e08efdbe21eb4a72d5fc) | [`HARDENING.md`](https://github.com/chainguard-actions/plengauer-Thoth/blob/v5.69.0/HARDENING.md) |
 
 ## Privacy
 
