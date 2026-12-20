@@ -1,0 +1,1652 @@
+{
+  "resourceSpans": [
+    {
+      "resource": {
+        "attributes": [
+          {
+            "key": "telemetry.sdk.language",
+            "value": {
+              "stringValue": "shell"
+            }
+          },
+          {
+            "key": "telemetry.sdk.name",
+            "value": {
+              "stringValue": "opentelemetry"
+            }
+          },
+          {
+            "key": "telemetry.sdk.version",
+            "value": {
+              "stringValue": "5.69.0"
+            }
+          },
+          {
+            "key": "azure.vm.scaleset.name",
+            "value": {
+              "stringValue": ""
+            }
+          },
+          {
+            "key": "azure.vm.sku",
+            "value": {
+              "stringValue": ""
+            }
+          },
+          {
+            "key": "cloud.platform",
+            "value": {
+              "stringValue": "azure_vm"
+            }
+          },
+          {
+            "key": "cloud.provider",
+            "value": {
+              "stringValue": "azure"
+            }
+          },
+          {
+            "key": "cloud.region",
+            "value": {
+              "stringValue": "centralus"
+            }
+          },
+          {
+            "key": "cloud.resource_id",
+            "value": {
+              "stringValue": "/subscriptions/3651f01f-01fb-424c-af06-a89e70b71134/resourceGroups/azure-centralus-general-3651f01f-01fb-424c-af06-a89e70b71134/providers/Microsoft.Compute/virtualMachines/mhzjTMOhtTWFyI"
+            }
+          },
+          {
+            "key": "host.id",
+            "value": {
+              "stringValue": "a866547d-d2f5-4457-b105-6c2a6956f8d7"
+            }
+          },
+          {
+            "key": "host.name",
+            "value": {
+              "stringValue": "mhzjTMOhtTWFyI"
+            }
+          },
+          {
+            "key": "host.type",
+            "value": {
+              "stringValue": "Standard_D4ads_v7"
+            }
+          },
+          {
+            "key": "os.type",
+            "value": {
+              "stringValue": "linux"
+            }
+          },
+          {
+            "key": "os.version",
+            "value": {
+              "stringValue": "7.0.0-1020-azure"
+            }
+          },
+          {
+            "key": "service.instance.id",
+            "value": {
+              "stringValue": "a866547d-d2f5-4457-b105-6c2a6956f8d7"
+            }
+          },
+          {
+            "key": "process.pid",
+            "value": {
+              "intValue": "3442"
+            }
+          },
+          {
+            "key": "process.parent_pid",
+            "value": {
+              "intValue": "3440"
+            }
+          },
+          {
+            "key": "process.executable.name",
+            "value": {
+              "stringValue": "bash"
+            }
+          },
+          {
+            "key": "process.executable.path",
+            "value": {
+              "stringValue": "/usr/bin/bash"
+            }
+          },
+          {
+            "key": "process.command_line",
+            "value": {
+              "stringValue": "sudo apt-get update"
+            }
+          },
+          {
+            "key": "process.command",
+            "value": {
+              "stringValue": "sudo"
+            }
+          },
+          {
+            "key": "process.owner",
+            "value": {
+              "stringValue": "root"
+            }
+          },
+          {
+            "key": "process.runtime.name",
+            "value": {
+              "stringValue": "bash"
+            }
+          },
+          {
+            "key": "process.runtime.description",
+            "value": {
+              "stringValue": "Bourne Again Shell"
+            }
+          },
+          {
+            "key": "process.runtime.version",
+            "value": {
+              "stringValue": "5.3-2ubuntu1"
+            }
+          },
+          {
+            "key": "process.runtime.options",
+            "value": {
+              "stringValue": "hBc"
+            }
+          },
+          {
+            "key": "service.name",
+            "value": {
+              "stringValue": "unknown_service"
+            }
+          }
+        ]
+      },
+      "scopeSpans": [
+        {
+          "scope": {
+            "name": "shell",
+            "version": "5.69.0"
+          },
+          "spans": [
+            {
+              "traceId": "9a22b80833eeb19b3000eb6f3985276d",
+              "spanId": "1b1d5c36ea4e4a36",
+              "parentSpanId": "98f54b6935044a4f",
+              "flags": 768,
+              "name": "/usr/bin/dpkg --force-confdef --force-confold --force-unsafe-io --force-confdef --force-confold --print-foreign-architectures",
+              "kind": 1,
+              "startTimeUnixNano": "1797191627058439000",
+              "endTimeUnixNano": "1797191627072021000",
+              "status": {}
+            },
+            {
+              "traceId": "9a22b80833eeb19b3000eb6f3985276d",
+              "spanId": "d5d0f7bb2cd7e3a9",
+              "parentSpanId": "98f54b6935044a4f",
+              "flags": 768,
+              "name": "/usr/lib/apt/methods/https",
+              "kind": 1,
+              "startTimeUnixNano": "1797191627081714000",
+              "endTimeUnixNano": "1797191627093558000",
+              "status": {
+                "code": 2
+              }
+            },
+            {
+              "traceId": "9a22b80833eeb19b3000eb6f3985276d",
+              "spanId": "ba0313d2fcc73931",
+              "parentSpanId": "98f54b6935044a4f",
+              "flags": 768,
+              "name": "/usr/lib/apt/methods/mirror+file",
+              "kind": 1,
+              "startTimeUnixNano": "1797191627094177000",
+              "endTimeUnixNano": "1797191627105065000",
+              "status": {
+                "code": 2
+              }
+            },
+            {
+              "traceId": "9a22b80833eeb19b3000eb6f3985276d",
+              "spanId": "61286b2c70f42c00",
+              "parentSpanId": "cbbd580886911dca",
+              "flags": 768,
+              "name": "id -u",
+              "kind": 1,
+              "startTimeUnixNano": "1797191627109464000",
+              "endTimeUnixNano": "1797191627118718000",
+              "status": {}
+            },
+            {
+              "traceId": "9a22b80833eeb19b3000eb6f3985276d",
+              "spanId": "a0fb262c3a706443",
+              "parentSpanId": "cbbd580886911dca",
+              "flags": 768,
+              "name": "systemctl start --no-block apt-news.service esm-cache.service",
+              "kind": 1,
+              "startTimeUnixNano": "1797191627119829000",
+              "endTimeUnixNano": "1797191627149204000",
+              "status": {}
+            },
+            {
+              "traceId": "9a22b80833eeb19b3000eb6f3985276d",
+              "spanId": "cbbd580886911dca",
+              "parentSpanId": "786404996e1d6e7f",
+              "flags": 768,
+              "name": "sh -c -- [ ! -e /run/systemd/system ] || [ $(id -u) -ne 0 ] || systemctl start --no-block apt-news.service esm-cache.service >/dev/null 2>&1 || true",
+              "kind": 1,
+              "startTimeUnixNano": "1797191627106992000",
+              "endTimeUnixNano": "1797191627151000000",
+              "status": {}
+            },
+            {
+              "traceId": "9a22b80833eeb19b3000eb6f3985276d",
+              "spanId": "786404996e1d6e7f",
+              "parentSpanId": "98f54b6935044a4f",
+              "flags": 768,
+              "name": "apt-get update",
+              "kind": 1,
+              "startTimeUnixNano": "1797191627105303000",
+              "endTimeUnixNano": "1797191627155741000",
+              "status": {}
+            },
+            {
+              "traceId": "9a22b80833eeb19b3000eb6f3985276d",
+              "spanId": "33d4b43f0c852e89",
+              "parentSpanId": "98f54b6935044a4f",
+              "flags": 768,
+              "name": "/usr/lib/apt/methods/file",
+              "kind": 1,
+              "startTimeUnixNano": "1797191627189421000",
+              "endTimeUnixNano": "1797191627203499000",
+              "status": {
+                "code": 2
+              }
+            },
+            {
+              "traceId": "9a22b80833eeb19b3000eb6f3985276d",
+              "spanId": "3d2fd4dbd3d54ef1",
+              "parentSpanId": "98f54b6935044a4f",
+              "flags": 768,
+              "name": "/usr/lib/apt/methods/http",
+              "kind": 1,
+              "startTimeUnixNano": "1797191627234012000",
+              "endTimeUnixNano": "1797191627247750000",
+              "status": {
+                "code": 2
+              }
+            },
+            {
+              "traceId": "9a22b80833eeb19b3000eb6f3985276d",
+              "spanId": "bde934653679766c",
+              "parentSpanId": "98f54b6935044a4f",
+              "flags": 768,
+              "name": "/usr/lib/apt/methods/gpgv",
+              "kind": 1,
+              "startTimeUnixNano": "1797191627268295000",
+              "endTimeUnixNano": "1797191627283836000",
+              "status": {
+                "code": 2
+              }
+            },
+            {
+              "traceId": "9a22b80833eeb19b3000eb6f3985276d",
+              "spanId": "ab9182f0d4e4b120",
+              "parentSpanId": "5b15508f52aeb8a6",
+              "flags": 768,
+              "name": "/usr/lib/apt/methods/gpgv",
+              "kind": 1,
+              "startTimeUnixNano": "1797191627300590000",
+              "endTimeUnixNano": "1797191627302022000",
+              "status": {
+                "code": 2
+              }
+            },
+            {
+              "traceId": "9a22b80833eeb19b3000eb6f3985276d",
+              "spanId": "12f19a9c6b597822",
+              "parentSpanId": "5b15508f52aeb8a6",
+              "flags": 768,
+              "name": "/usr/bin/gpgv-sq --dump-options",
+              "kind": 1,
+              "startTimeUnixNano": "1797191627302724000",
+              "endTimeUnixNano": "1797191627303999000",
+              "status": {
+                "code": 2
+              }
+            },
+            {
+              "traceId": "9a22b80833eeb19b3000eb6f3985276d",
+              "spanId": "d03cf7edca69d3e4",
+              "parentSpanId": "5b15508f52aeb8a6",
+              "flags": 768,
+              "name": "/usr/bin/gpgv --dump-options",
+              "kind": 1,
+              "startTimeUnixNano": "1797191627304232000",
+              "endTimeUnixNano": "1797191627319502000",
+              "status": {}
+            },
+            {
+              "traceId": "9a22b80833eeb19b3000eb6f3985276d",
+              "spanId": "dfca9a686cf0b8c5",
+              "parentSpanId": "2c58ad30a6589890",
+              "flags": 768,
+              "name": "/usr/bin/gpgv --ignore-time-conflict --keyring /tmp/apt.zACDqP.gpg --status-fd 3 --assert-pubkey-algo=>=rsa2048,ed25519,ed448,nistp256,nistp384,nistp512,brainpoolP256r1,brainpoolP320r1,brainpoolP384r1,brainpoolP512r1,secp256k1 /tmp/apt.sig.TQnSt2 /tmp/apt.data.6PDmzL",
+              "kind": 1,
+              "startTimeUnixNano": "1797191627328387000",
+              "endTimeUnixNano": "1797191627342781000",
+              "status": {
+                "code": 2
+              }
+            },
+            {
+              "traceId": "9a22b80833eeb19b3000eb6f3985276d",
+              "spanId": "2c58ad30a6589890",
+              "parentSpanId": "5b15508f52aeb8a6",
+              "flags": 768,
+              "name": "/usr/lib/apt/methods/gpgv",
+              "kind": 1,
+              "startTimeUnixNano": "1797191627319846000",
+              "endTimeUnixNano": "1797191627343938000",
+              "status": {
+                "code": 2
+              }
+            },
+            {
+              "traceId": "9a22b80833eeb19b3000eb6f3985276d",
+              "spanId": "9e6fcf61e34e4243",
+              "parentSpanId": "98f54b6935044a4f",
+              "flags": 768,
+              "name": "/usr/lib/apt/methods/store",
+              "kind": 1,
+              "startTimeUnixNano": "1797191627359254000",
+              "endTimeUnixNano": "1797191627372040000",
+              "status": {
+                "code": 2
+              }
+            },
+            {
+              "traceId": "9a22b80833eeb19b3000eb6f3985276d",
+              "spanId": "0fb48241b0e4262f",
+              "parentSpanId": "0cc26f7f4e6cdda9",
+              "flags": 768,
+              "name": "/usr/bin/gpgv --ignore-time-conflict --keyring /tmp/apt.Pinj9h.gpg --status-fd 3 --assert-pubkey-algo=>=rsa2048,ed25519,ed448,nistp256,nistp384,nistp512,brainpoolP256r1,brainpoolP320r1,brainpoolP384r1,brainpoolP512r1,secp256k1 /tmp/apt.sig.Ks6De6 /tmp/apt.data.U47U1A",
+              "kind": 1,
+              "startTimeUnixNano": "1797191627461277000",
+              "endTimeUnixNano": "1797191627470117000",
+              "status": {}
+            },
+            {
+              "traceId": "9a22b80833eeb19b3000eb6f3985276d",
+              "spanId": "0cc26f7f4e6cdda9",
+              "parentSpanId": "5b15508f52aeb8a6",
+              "flags": 768,
+              "name": "/usr/lib/apt/methods/gpgv",
+              "kind": 1,
+              "startTimeUnixNano": "1797191627348190000",
+              "endTimeUnixNano": "1797191627471327000",
+              "status": {}
+            },
+            {
+              "traceId": "9a22b80833eeb19b3000eb6f3985276d",
+              "spanId": "3d3fbdba92459c4b",
+              "parentSpanId": "cc9981e0d2680ac1",
+              "flags": 768,
+              "name": "/usr/bin/gpgv --ignore-time-conflict --keyring /tmp/apt.WcfU5a.gpg --status-fd 3 --assert-pubkey-algo=>=rsa2048,ed25519,ed448,nistp256,nistp384,nistp512,brainpoolP256r1,brainpoolP320r1,brainpoolP384r1,brainpoolP512r1,secp256k1 /tmp/apt.sig.aAlVjN /tmp/apt.data.vRQwZp",
+              "kind": 1,
+              "startTimeUnixNano": "1797191627579413000",
+              "endTimeUnixNano": "1797191627588215000",
+              "status": {}
+            },
+            {
+              "traceId": "9a22b80833eeb19b3000eb6f3985276d",
+              "spanId": "cc9981e0d2680ac1",
+              "parentSpanId": "5b15508f52aeb8a6",
+              "flags": 768,
+              "name": "/usr/lib/apt/methods/gpgv",
+              "kind": 1,
+              "startTimeUnixNano": "1797191627478667000",
+              "endTimeUnixNano": "1797191627589352000",
+              "status": {}
+            },
+            {
+              "traceId": "9a22b80833eeb19b3000eb6f3985276d",
+              "spanId": "b317e38c4db6c6eb",
+              "parentSpanId": "8d9e5021ce9472c9",
+              "flags": 768,
+              "name": "/usr/bin/gpgv --ignore-time-conflict --keyring /tmp/apt.Qa02Ny.gpg --status-fd 3 --assert-pubkey-algo=>=rsa2048,ed25519,ed448,nistp256,nistp384,nistp512,brainpoolP256r1,brainpoolP320r1,brainpoolP384r1,brainpoolP512r1,secp256k1 /tmp/apt.sig.XVCrR2 /tmp/apt.data.37ZzfN",
+              "kind": 1,
+              "startTimeUnixNano": "1797191627707646000",
+              "endTimeUnixNano": "1797191627718349000",
+              "status": {}
+            },
+            {
+              "traceId": "9a22b80833eeb19b3000eb6f3985276d",
+              "spanId": "8d9e5021ce9472c9",
+              "parentSpanId": "5b15508f52aeb8a6",
+              "flags": 768,
+              "name": "/usr/lib/apt/methods/gpgv",
+              "kind": 1,
+              "startTimeUnixNano": "1797191627601216000",
+              "endTimeUnixNano": "1797191627719764000",
+              "status": {}
+            },
+            {
+              "traceId": "9a22b80833eeb19b3000eb6f3985276d",
+              "spanId": "7ff93e3fe999c3eb",
+              "parentSpanId": "0d3032604b5c11a5",
+              "flags": 768,
+              "name": "/usr/bin/gpgv --ignore-time-conflict --keyring /tmp/apt.CJGJRg.gpg --status-fd 3 --assert-pubkey-algo=>=rsa2048,ed25519,ed448,nistp256,nistp384,nistp512,brainpoolP256r1,brainpoolP320r1,brainpoolP384r1,brainpoolP512r1,secp256k1 /tmp/apt.sig.5mTQea /tmp/apt.data.vp6BLD",
+              "kind": 1,
+              "startTimeUnixNano": "1797191627850493000",
+              "endTimeUnixNano": "1797191627859363000",
+              "status": {}
+            },
+            {
+              "traceId": "9a22b80833eeb19b3000eb6f3985276d",
+              "spanId": "0d3032604b5c11a5",
+              "parentSpanId": "5b15508f52aeb8a6",
+              "flags": 768,
+              "name": "/usr/lib/apt/methods/gpgv",
+              "kind": 1,
+              "startTimeUnixNano": "1797191627733909000",
+              "endTimeUnixNano": "1797191627860531000",
+              "status": {}
+            },
+            {
+              "traceId": "9a22b80833eeb19b3000eb6f3985276d",
+              "spanId": "491e5a94e78e03c7",
+              "parentSpanId": "98f54b6935044a4f",
+              "flags": 768,
+              "name": "/usr/lib/apt/methods/store",
+              "kind": 1,
+              "startTimeUnixNano": "1797191627372947000",
+              "endTimeUnixNano": "1797191628059732000",
+              "status": {
+                "code": 2
+              }
+            },
+            {
+              "traceId": "9a22b80833eeb19b3000eb6f3985276d",
+              "spanId": "5b15508f52aeb8a6",
+              "parentSpanId": "98f54b6935044a4f",
+              "flags": 768,
+              "name": "/usr/lib/apt/methods/gpgv",
+              "kind": 1,
+              "startTimeUnixNano": "1797191627284404000",
+              "endTimeUnixNano": "1797191628060488000",
+              "status": {
+                "code": 2
+              }
+            },
+            {
+              "traceId": "9a22b80833eeb19b3000eb6f3985276d",
+              "spanId": "cd8aeb67db0c4296",
+              "parentSpanId": "98f54b6935044a4f",
+              "flags": 768,
+              "name": "/usr/lib/apt/methods/http",
+              "kind": 1,
+              "startTimeUnixNano": "1797191627248161000",
+              "endTimeUnixNano": "1797191628061390000",
+              "status": {
+                "code": 2
+              }
+            },
+            {
+              "traceId": "9a22b80833eeb19b3000eb6f3985276d",
+              "spanId": "622a9772724fb5df",
+              "parentSpanId": "98f54b6935044a4f",
+              "flags": 768,
+              "name": "/usr/lib/apt/methods/file",
+              "kind": 1,
+              "startTimeUnixNano": "1797191627203857000",
+              "endTimeUnixNano": "1797191628062255000",
+              "status": {
+                "code": 2
+              }
+            },
+            {
+              "traceId": "9a22b80833eeb19b3000eb6f3985276d",
+              "spanId": "148fc1a4d4f5e27a",
+              "parentSpanId": "98f54b6935044a4f",
+              "flags": 768,
+              "name": "/usr/lib/apt/methods/mirror+file",
+              "kind": 1,
+              "startTimeUnixNano": "1797191627159712000",
+              "endTimeUnixNano": "1797191628063017000",
+              "status": {
+                "code": 2
+              }
+            },
+            {
+              "traceId": "9a22b80833eeb19b3000eb6f3985276d",
+              "spanId": "050d576d64838810",
+              "parentSpanId": "98f54b6935044a4f",
+              "flags": 768,
+              "name": "/usr/lib/apt/methods/https",
+              "kind": 1,
+              "startTimeUnixNano": "1797191627173184000",
+              "endTimeUnixNano": "1797191628064048000",
+              "status": {
+                "code": 2
+              }
+            },
+            {
+              "traceId": "9a22b80833eeb19b3000eb6f3985276d",
+              "spanId": "24f08c33e4df6d1e",
+              "parentSpanId": "95eafc8679ce4596",
+              "flags": 768,
+              "name": "touch /var/lib/apt/periodic/update-success-stamp",
+              "kind": 1,
+              "startTimeUnixNano": "1797191628117678000",
+              "endTimeUnixNano": "1797191628125195000",
+              "status": {}
+            },
+            {
+              "traceId": "9a22b80833eeb19b3000eb6f3985276d",
+              "spanId": "95eafc8679ce4596",
+              "parentSpanId": "9731e546cd6cfbd6",
+              "flags": 768,
+              "name": "sh -c -- touch /var/lib/apt/periodic/update-success-stamp 2>/dev/null || true",
+              "kind": 1,
+              "startTimeUnixNano": "1797191628114551000",
+              "endTimeUnixNano": "1797191628125647000",
+              "status": {}
+            },
+            {
+              "traceId": "9a22b80833eeb19b3000eb6f3985276d",
+              "spanId": "5a1bb024d6684ff6",
+              "parentSpanId": "8431c7105bd9f1bf",
+              "flags": 768,
+              "name": "/usr/bin/test -e /usr/share/dbus-1/system-services/org.freedesktop.PackageKit.service",
+              "kind": 1,
+              "startTimeUnixNano": "1797191628129047000",
+              "endTimeUnixNano": "1797191628136333000",
+              "status": {}
+            },
+            {
+              "traceId": "9a22b80833eeb19b3000eb6f3985276d",
+              "spanId": "ccc6434b5ffe4c6d",
+              "parentSpanId": "8431c7105bd9f1bf",
+              "flags": 768,
+              "name": "/usr/bin/test -S /var/run/dbus/system_bus_socket",
+              "kind": 1,
+              "startTimeUnixNano": "1797191628136840000",
+              "endTimeUnixNano": "1797191628144396000",
+              "status": {}
+            },
+            {
+              "traceId": "9a22b80833eeb19b3000eb6f3985276d",
+              "spanId": "0a69b3f59af0e9dd",
+              "parentSpanId": "8431c7105bd9f1bf",
+              "flags": 768,
+              "name": "/usr/bin/test ! -e /run/ostree-booted",
+              "kind": 1,
+              "startTimeUnixNano": "1797191628144887000",
+              "endTimeUnixNano": "1797191628152513000",
+              "status": {}
+            },
+            {
+              "traceId": "9a22b80833eeb19b3000eb6f3985276d",
+              "spanId": "71e8a2f8c3287646",
+              "parentSpanId": "f543449956c84c39",
+              "flags": 768,
+              "name": "/usr/bin/gdbus call --system --dest org.freedesktop.PackageKit --object-path /org/freedesktop/PackageKit --timeout 4 --method org.freedesktop.PackageKit.StateHasChanged cache-update",
+              "kind": 1,
+              "startTimeUnixNano": "1797191628171534000",
+              "endTimeUnixNano": "1797191628176666000",
+              "status": {}
+            },
+            {
+              "traceId": "9a22b80833eeb19b3000eb6f3985276d",
+              "spanId": "8b61ee598bd99e1c",
+              "parentSpanId": "f543449956c84c39",
+              "flags": 768,
+              "name": "/usr/bin/gdbus call --system --dest org.freedesktop.PackageKit --object-path /org/freedesktop/PackageKit --timeout 4 --method org.freedesktop.PackageKit.StateHasChanged cache-update",
+              "kind": 1,
+              "startTimeUnixNano": "1797191628164673000",
+              "endTimeUnixNano": "1797191628176674000",
+              "status": {}
+            },
+            {
+              "traceId": "9a22b80833eeb19b3000eb6f3985276d",
+              "spanId": "5c040ffc153ef726",
+              "parentSpanId": "f543449956c84c39",
+              "flags": 768,
+              "name": "/usr/bin/gdbus call --system --dest org.freedesktop.PackageKit --object-path /org/freedesktop/PackageKit --timeout 4 --method org.freedesktop.PackageKit.StateHasChanged cache-update",
+              "kind": 1,
+              "startTimeUnixNano": "1797191628165122000",
+              "endTimeUnixNano": "1797191628177104000",
+              "status": {}
+            },
+            {
+              "traceId": "9a22b80833eeb19b3000eb6f3985276d",
+              "spanId": "f543449956c84c39",
+              "parentSpanId": "8431c7105bd9f1bf",
+              "flags": 768,
+              "name": "/usr/bin/gdbus call --system --dest org.freedesktop.PackageKit --object-path /org/freedesktop/PackageKit --timeout 4 --method org.freedesktop.PackageKit.StateHasChanged cache-update",
+              "kind": 1,
+              "startTimeUnixNano": "1797191628153258000",
+              "endTimeUnixNano": "1797191628177112000",
+              "status": {}
+            },
+            {
+              "traceId": "9a22b80833eeb19b3000eb6f3985276d",
+              "spanId": "387e216944da3bb9",
+              "parentSpanId": "8431c7105bd9f1bf",
+              "flags": 768,
+              "name": "/bin/echo",
+              "kind": 1,
+              "startTimeUnixNano": "1797191628177994000",
+              "endTimeUnixNano": "1797191628186046000",
+              "status": {}
+            },
+            {
+              "traceId": "9a22b80833eeb19b3000eb6f3985276d",
+              "spanId": "8431c7105bd9f1bf",
+              "parentSpanId": "9731e546cd6cfbd6",
+              "flags": 768,
+              "name": "sh -c -- /usr/bin/test -e /usr/share/dbus-1/system-services/org.freedesktop.PackageKit.service && /usr/bin/test -S /var/run/dbus/system_bus_socket && /usr/bin/test ! -e /run/ostree-booted && /usr/bin/gdbus call --system --dest org.freedesktop.PackageKit --object-path /org/freedesktop/PackageKit --timeout 4 --method org.freedesktop.PackageKit.StateHasChanged cache-update > /dev/null; /bin/echo > /dev/null",
+              "kind": 1,
+              "startTimeUnixNano": "1797191628126459000",
+              "endTimeUnixNano": "1797191628186445000",
+              "status": {}
+            },
+            {
+              "traceId": "9a22b80833eeb19b3000eb6f3985276d",
+              "spanId": "5d4bb7ea63366329",
+              "parentSpanId": "8f38158aef0dff1e",
+              "flags": 768,
+              "name": "/usr/bin/test -w /var/cache/swcatalog -a -e /usr/bin/appstreamcli",
+              "kind": 1,
+              "startTimeUnixNano": "1797191628190372000",
+              "endTimeUnixNano": "1797191628197653000",
+              "status": {}
+            },
+            {
+              "traceId": "9a22b80833eeb19b3000eb6f3985276d",
+              "spanId": "25c691a113ecc1f0",
+              "parentSpanId": "aada8e4f46b3c83a",
+              "flags": 768,
+              "name": "appstreamcli refresh --source=os",
+              "kind": 1,
+              "startTimeUnixNano": "1797191628234521000",
+              "endTimeUnixNano": "1797191628270865000",
+              "status": {}
+            },
+            {
+              "traceId": "9a22b80833eeb19b3000eb6f3985276d",
+              "spanId": "aada8e4f46b3c83a",
+              "parentSpanId": "8f38158aef0dff1e",
+              "flags": 768,
+              "name": "appstreamcli refresh --source=os",
+              "kind": 1,
+              "startTimeUnixNano": "1797191628198931000",
+              "endTimeUnixNano": "1797191628270880000",
+              "status": {}
+            },
+            {
+              "traceId": "9a22b80833eeb19b3000eb6f3985276d",
+              "spanId": "8f38158aef0dff1e",
+              "parentSpanId": "9731e546cd6cfbd6",
+              "flags": 768,
+              "name": "sh -c -- if /usr/bin/test -w /var/cache/swcatalog -a -e /usr/bin/appstreamcli; then appstreamcli refresh --source=os > /dev/null || true; fi",
+              "kind": 1,
+              "startTimeUnixNano": "1797191628187214000",
+              "endTimeUnixNano": "1797191628271284000",
+              "status": {}
+            },
+            {
+              "traceId": "9a22b80833eeb19b3000eb6f3985276d",
+              "spanId": "8fa697fc88761b50",
+              "parentSpanId": "7ee214ead40779c2",
+              "flags": 768,
+              "name": "/usr/bin/test -w /var/lib/command-not-found/ -a -e /usr/lib/cnf-update-db",
+              "kind": 1,
+              "startTimeUnixNano": "1797191628274591000",
+              "endTimeUnixNano": "1797191628285456000",
+              "status": {}
+            },
+            {
+              "traceId": "9a22b80833eeb19b3000eb6f3985276d",
+              "spanId": "3bb0dd17aac581ca",
+              "parentSpanId": "d789be4eba48c8aa",
+              "flags": 768,
+              "name": "/usr/bin/dpkg --force-confdef --force-confold --force-unsafe-io --force-confdef --force-confold --force-confdef --force-confold --force-unsafe-io --force-confdef --force-confold --force-confdef --force-confold --force-unsafe-io --force-confdef --force-confold --print-foreign-architectures",
+              "kind": 1,
+              "startTimeUnixNano": "1797191628392264000",
+              "endTimeUnixNano": "1797191628401685000",
+              "status": {}
+            },
+            {
+              "traceId": "9a22b80833eeb19b3000eb6f3985276d",
+              "spanId": "41a19db791679838",
+              "parentSpanId": "d789be4eba48c8aa",
+              "flags": 768,
+              "name": "/usr/lib/apt/apt-helper cat-file /var/lib/apt/lists/_etc_apt_apt-mirrors.txt_dists_resolute-security_multiverse_cnf_Commands-amd64",
+              "kind": 1,
+              "startTimeUnixNano": "1797191628416146000",
+              "endTimeUnixNano": "1797191628435984000",
+              "status": {}
+            },
+            {
+              "traceId": "9a22b80833eeb19b3000eb6f3985276d",
+              "spanId": "1899647988866ccb",
+              "parentSpanId": "d789be4eba48c8aa",
+              "flags": 768,
+              "name": "/usr/lib/apt/apt-helper cat-file /var/lib/apt/lists/_etc_apt_apt-mirrors.txt_dists_resolute_universe_cnf_Commands-amd64",
+              "kind": 1,
+              "startTimeUnixNano": "1797191628437770000",
+              "endTimeUnixNano": "1797191628773236000",
+              "status": {}
+            },
+            {
+              "traceId": "9a22b80833eeb19b3000eb6f3985276d",
+              "spanId": "ec48594348d3ed64",
+              "parentSpanId": "d789be4eba48c8aa",
+              "flags": 768,
+              "name": "/usr/lib/apt/apt-helper cat-file /var/lib/apt/lists/_etc_apt_apt-mirrors.txt_dists_resolute-updates_restricted_cnf_Commands-amd64",
+              "kind": 1,
+              "startTimeUnixNano": "1797191628806347000",
+              "endTimeUnixNano": "1797191628826529000",
+              "status": {}
+            },
+            {
+              "traceId": "9a22b80833eeb19b3000eb6f3985276d",
+              "spanId": "52f8fd2b7c01b45e",
+              "parentSpanId": "d789be4eba48c8aa",
+              "flags": 768,
+              "name": "/usr/lib/apt/apt-helper cat-file /var/lib/apt/lists/_etc_apt_apt-mirrors.txt_dists_resolute-security_main_cnf_Commands-amd64",
+              "kind": 1,
+              "startTimeUnixNano": "1797191628828427000",
+              "endTimeUnixNano": "1797191628847711000",
+              "status": {}
+            },
+            {
+              "traceId": "9a22b80833eeb19b3000eb6f3985276d",
+              "spanId": "c1bb989c8eb11ed3",
+              "parentSpanId": "d789be4eba48c8aa",
+              "flags": 768,
+              "name": "/usr/lib/apt/apt-helper cat-file /var/lib/apt/lists/_etc_apt_apt-mirrors.txt_dists_resolute_main_cnf_Commands-amd64",
+              "kind": 1,
+              "startTimeUnixNano": "1797191628872020000",
+              "endTimeUnixNano": "1797191628891863000",
+              "status": {}
+            },
+            {
+              "traceId": "9a22b80833eeb19b3000eb6f3985276d",
+              "spanId": "370a3c1ab74ee3c2",
+              "parentSpanId": "d789be4eba48c8aa",
+              "flags": 768,
+              "name": "/usr/lib/apt/apt-helper cat-file /var/lib/apt/lists/_etc_apt_apt-mirrors.txt_dists_resolute-updates_main_cnf_Commands-amd64",
+              "kind": 1,
+              "startTimeUnixNano": "1797191628949553000",
+              "endTimeUnixNano": "1797191628969157000",
+              "status": {}
+            },
+            {
+              "traceId": "9a22b80833eeb19b3000eb6f3985276d",
+              "spanId": "71bdcce2c0f45c7f",
+              "parentSpanId": "d789be4eba48c8aa",
+              "flags": 768,
+              "name": "/usr/lib/apt/apt-helper cat-file /var/lib/apt/lists/_etc_apt_apt-mirrors.txt_dists_resolute-backports_main_cnf_Commands-amd64",
+              "kind": 1,
+              "startTimeUnixNano": "1797191629511914000",
+              "endTimeUnixNano": "1797191629532267000",
+              "status": {}
+            },
+            {
+              "traceId": "9a22b80833eeb19b3000eb6f3985276d",
+              "spanId": "5aa780c5e9a3f234",
+              "parentSpanId": "d789be4eba48c8aa",
+              "flags": 768,
+              "name": "/usr/lib/apt/apt-helper cat-file /var/lib/apt/lists/_etc_apt_apt-mirrors.txt_dists_resolute-backports_universe_cnf_Commands-amd64",
+              "kind": 1,
+              "startTimeUnixNano": "1797191629533521000",
+              "endTimeUnixNano": "1797191629552457000",
+              "status": {}
+            },
+            {
+              "traceId": "9a22b80833eeb19b3000eb6f3985276d",
+              "spanId": "ba687319f67a2aa2",
+              "parentSpanId": "d789be4eba48c8aa",
+              "flags": 768,
+              "name": "/usr/lib/apt/apt-helper cat-file /var/lib/apt/lists/_etc_apt_apt-mirrors.txt_dists_resolute-updates_multiverse_cnf_Commands-amd64",
+              "kind": 1,
+              "startTimeUnixNano": "1797191629553580000",
+              "endTimeUnixNano": "1797191629571734000",
+              "status": {}
+            },
+            {
+              "traceId": "9a22b80833eeb19b3000eb6f3985276d",
+              "spanId": "de374f64fa44ca06",
+              "parentSpanId": "d789be4eba48c8aa",
+              "flags": 768,
+              "name": "/usr/lib/apt/apt-helper cat-file /var/lib/apt/lists/_etc_apt_apt-mirrors.txt_dists_resolute-backports_multiverse_cnf_Commands-amd64",
+              "kind": 1,
+              "startTimeUnixNano": "1797191629572955000",
+              "endTimeUnixNano": "1797191629590388000",
+              "status": {}
+            },
+            {
+              "traceId": "9a22b80833eeb19b3000eb6f3985276d",
+              "spanId": "f66946211b87e31d",
+              "parentSpanId": "d789be4eba48c8aa",
+              "flags": 768,
+              "name": "/usr/lib/apt/apt-helper cat-file /var/lib/apt/lists/_etc_apt_apt-mirrors.txt_dists_resolute-security_restricted_cnf_Commands-amd64",
+              "kind": 1,
+              "startTimeUnixNano": "1797191629591465000",
+              "endTimeUnixNano": "1797191629610029000",
+              "status": {}
+            },
+            {
+              "traceId": "9a22b80833eeb19b3000eb6f3985276d",
+              "spanId": "5a72527649ffacf9",
+              "parentSpanId": "d789be4eba48c8aa",
+              "flags": 768,
+              "name": "/usr/lib/apt/apt-helper cat-file /var/lib/apt/lists/_etc_apt_apt-mirrors.txt_dists_resolute-security_universe_cnf_Commands-amd64",
+              "kind": 1,
+              "startTimeUnixNano": "1797191629611450000",
+              "endTimeUnixNano": "1797191629629342000",
+              "status": {}
+            },
+            {
+              "traceId": "9a22b80833eeb19b3000eb6f3985276d",
+              "spanId": "59a010432e5a7c0e",
+              "parentSpanId": "d789be4eba48c8aa",
+              "flags": 768,
+              "name": "/usr/lib/apt/apt-helper cat-file /var/lib/apt/lists/_etc_apt_apt-mirrors.txt_dists_resolute-backports_restricted_cnf_Commands-amd64",
+              "kind": 1,
+              "startTimeUnixNano": "1797191630912445000",
+              "endTimeUnixNano": "1797191630932758000",
+              "status": {}
+            },
+            {
+              "traceId": "9a22b80833eeb19b3000eb6f3985276d",
+              "spanId": "0951f2781d3d41a2",
+              "parentSpanId": "d789be4eba48c8aa",
+              "flags": 768,
+              "name": "/usr/lib/apt/apt-helper cat-file /var/lib/apt/lists/_etc_apt_apt-mirrors.txt_dists_resolute_restricted_cnf_Commands-amd64",
+              "kind": 1,
+              "startTimeUnixNano": "1797191630933924000",
+              "endTimeUnixNano": "1797191630953774000",
+              "status": {}
+            },
+            {
+              "traceId": "9a22b80833eeb19b3000eb6f3985276d",
+              "spanId": "70e8b450ec6ae761",
+              "parentSpanId": "d789be4eba48c8aa",
+              "flags": 768,
+              "name": "/usr/lib/apt/apt-helper cat-file /var/lib/apt/lists/_etc_apt_apt-mirrors.txt_dists_resolute_multiverse_cnf_Commands-amd64",
+              "kind": 1,
+              "startTimeUnixNano": "1797191630955278000",
+              "endTimeUnixNano": "1797191630974242000",
+              "status": {}
+            },
+            {
+              "traceId": "9a22b80833eeb19b3000eb6f3985276d",
+              "spanId": "f887cb65b2097631",
+              "parentSpanId": "d789be4eba48c8aa",
+              "flags": 768,
+              "name": "/usr/lib/apt/apt-helper cat-file /var/lib/apt/lists/_etc_apt_apt-mirrors.txt_dists_resolute-updates_universe_cnf_Commands-amd64",
+              "kind": 1,
+              "startTimeUnixNano": "1797191631000454000",
+              "endTimeUnixNano": "1797191631019371000",
+              "status": {}
+            },
+            {
+              "traceId": "9a22b80833eeb19b3000eb6f3985276d",
+              "spanId": "d789be4eba48c8aa",
+              "parentSpanId": "7ee214ead40779c2",
+              "flags": 768,
+              "name": "/usr/lib/cnf-update-db",
+              "kind": 1,
+              "startTimeUnixNano": "1797191628286505000",
+              "endTimeUnixNano": "1797191631445756000",
+              "status": {}
+            },
+            {
+              "traceId": "9a22b80833eeb19b3000eb6f3985276d",
+              "spanId": "7ee214ead40779c2",
+              "parentSpanId": "9731e546cd6cfbd6",
+              "flags": 768,
+              "name": "sh -c -- if /usr/bin/test -w /var/lib/command-not-found/ -a -e /usr/lib/cnf-update-db; then /usr/lib/cnf-update-db > /dev/null; fi",
+              "kind": 1,
+              "startTimeUnixNano": "1797191628272089000",
+              "endTimeUnixNano": "1797191631446207000",
+              "status": {}
+            },
+            {
+              "traceId": "9a22b80833eeb19b3000eb6f3985276d",
+              "spanId": "c965c7db89bf7f3a",
+              "parentSpanId": "6cf23bfd1b4ca491",
+              "flags": 768,
+              "name": "/usr/bin/dpkg --force-confdef --force-confold --force-unsafe-io --force-confdef --force-confold --print-foreign-architectures",
+              "kind": 1,
+              "startTimeUnixNano": "1797191631471563000",
+              "endTimeUnixNano": "1797191631479631000",
+              "status": {}
+            },
+            {
+              "traceId": "9a22b80833eeb19b3000eb6f3985276d",
+              "spanId": "6cf23bfd1b4ca491",
+              "parentSpanId": "3b20ba46571045f5",
+              "flags": 768,
+              "name": "apt-config shell StateDir Dir::State",
+              "kind": 1,
+              "startTimeUnixNano": "1797191631452647000",
+              "endTimeUnixNano": "1797191631481497000",
+              "status": {}
+            },
+            {
+              "traceId": "9a22b80833eeb19b3000eb6f3985276d",
+              "spanId": "9b12b6a03a269e17",
+              "parentSpanId": "bb68f22f2563b7c8",
+              "flags": 768,
+              "name": "/usr/bin/dpkg --force-confdef --force-confold --force-unsafe-io --force-confdef --force-confold --print-foreign-architectures",
+              "kind": 1,
+              "startTimeUnixNano": "1797191631500136000",
+              "endTimeUnixNano": "1797191631508235000",
+              "status": {}
+            },
+            {
+              "traceId": "9a22b80833eeb19b3000eb6f3985276d",
+              "spanId": "bb68f22f2563b7c8",
+              "parentSpanId": "3b20ba46571045f5",
+              "flags": 768,
+              "name": "apt-config shell ListDir Dir::State::Lists",
+              "kind": 1,
+              "startTimeUnixNano": "1797191631481854000",
+              "endTimeUnixNano": "1797191631509376000",
+              "status": {}
+            },
+            {
+              "traceId": "9a22b80833eeb19b3000eb6f3985276d",
+              "spanId": "9e8271e00cb8d9f5",
+              "parentSpanId": "191ccde787a2792b",
+              "flags": 768,
+              "name": "/usr/bin/dpkg --force-confdef --force-confold --force-unsafe-io --force-confdef --force-confold --print-foreign-architectures",
+              "kind": 1,
+              "startTimeUnixNano": "1797191631527739000",
+              "endTimeUnixNano": "1797191631535636000",
+              "status": {}
+            },
+            {
+              "traceId": "9a22b80833eeb19b3000eb6f3985276d",
+              "spanId": "191ccde787a2792b",
+              "parentSpanId": "3b20ba46571045f5",
+              "flags": 768,
+              "name": "apt-config shell DpkgStatus Dir::State::status",
+              "kind": 1,
+              "startTimeUnixNano": "1797191631509710000",
+              "endTimeUnixNano": "1797191631536771000",
+              "status": {}
+            },
+            {
+              "traceId": "9a22b80833eeb19b3000eb6f3985276d",
+              "spanId": "54b1185efeeb76f1",
+              "parentSpanId": "f9391b414e3e57a3",
+              "flags": 768,
+              "name": "/usr/bin/dpkg --force-confdef --force-confold --force-unsafe-io --force-confdef --force-confold --print-foreign-architectures",
+              "kind": 1,
+              "startTimeUnixNano": "1797191631555428000",
+              "endTimeUnixNano": "1797191631563206000",
+              "status": {}
+            },
+            {
+              "traceId": "9a22b80833eeb19b3000eb6f3985276d",
+              "spanId": "f9391b414e3e57a3",
+              "parentSpanId": "3b20ba46571045f5",
+              "flags": 768,
+              "name": "apt-config shell EtcDir Dir::Etc",
+              "kind": 1,
+              "startTimeUnixNano": "1797191631537070000",
+              "endTimeUnixNano": "1797191631564375000",
+              "status": {}
+            },
+            {
+              "traceId": "9a22b80833eeb19b3000eb6f3985276d",
+              "spanId": "a91d543d89a84917",
+              "parentSpanId": "3ef9c42efcc2da4c",
+              "flags": 768,
+              "name": "/usr/bin/dpkg --force-confdef --force-confold --force-unsafe-io --force-confdef --force-confold --print-foreign-architectures",
+              "kind": 1,
+              "startTimeUnixNano": "1797191631581326000",
+              "endTimeUnixNano": "1797191631588882000",
+              "status": {}
+            },
+            {
+              "traceId": "9a22b80833eeb19b3000eb6f3985276d",
+              "spanId": "3ef9c42efcc2da4c",
+              "parentSpanId": "3b20ba46571045f5",
+              "flags": 768,
+              "name": "apt-config shell SourceList Dir::Etc::sourcelist",
+              "kind": 1,
+              "startTimeUnixNano": "1797191631564688000",
+              "endTimeUnixNano": "1797191631589982000",
+              "status": {}
+            },
+            {
+              "traceId": "9a22b80833eeb19b3000eb6f3985276d",
+              "spanId": "f69071f7e8a77cb2",
+              "parentSpanId": "3b20ba46571045f5",
+              "flags": 768,
+              "name": "find /var/lib/apt/lists/ /etc/apt/sources.list //var/lib/dpkg/status -type f -newer /var/lib/update-notifier/updates-available -print -quit",
+              "kind": 1,
+              "startTimeUnixNano": "1797191631590358000",
+              "endTimeUnixNano": "1797191631600736000",
+              "status": {}
+            },
+            {
+              "traceId": "9a22b80833eeb19b3000eb6f3985276d",
+              "spanId": "567004b792bf6390",
+              "parentSpanId": "78e133cf5e865969",
+              "flags": 768,
+              "name": "dirname /var/lib/update-notifier/updates-available",
+              "kind": 1,
+              "startTimeUnixNano": "1797191631601448000",
+              "endTimeUnixNano": "1797191631608825000",
+              "status": {}
+            },
+            {
+              "traceId": "9a22b80833eeb19b3000eb6f3985276d",
+              "spanId": "78e133cf5e865969",
+              "parentSpanId": "3b20ba46571045f5",
+              "flags": 768,
+              "name": "mktemp -p /var/lib/update-notifier",
+              "kind": 1,
+              "startTimeUnixNano": "1797191631600995000",
+              "endTimeUnixNano": "1797191631617046000",
+              "status": {}
+            },
+            {
+              "traceId": "9a22b80833eeb19b3000eb6f3985276d",
+              "spanId": "0cb6753ee73e835e",
+              "parentSpanId": "3b20ba46571045f5",
+              "flags": 768,
+              "name": "rm -f /var/lib/update-notifier/tmp.xngqXuT8Wc",
+              "kind": 1,
+              "startTimeUnixNano": "1797191631617804000",
+              "endTimeUnixNano": "1797191631622387000",
+              "status": {}
+            },
+            {
+              "traceId": "9a22b80833eeb19b3000eb6f3985276d",
+              "spanId": "3b20ba46571045f5",
+              "parentSpanId": "ebae7d2c9edca37f",
+              "flags": 768,
+              "name": "/usr/lib/update-notifier/update-motd-updates-available",
+              "kind": 1,
+              "startTimeUnixNano": "1797191631450073000",
+              "endTimeUnixNano": "1797191631622691000",
+              "status": {}
+            },
+            {
+              "traceId": "9a22b80833eeb19b3000eb6f3985276d",
+              "spanId": "ebae7d2c9edca37f",
+              "parentSpanId": "9731e546cd6cfbd6",
+              "flags": 768,
+              "name": "sh -c -- /usr/lib/update-notifier/update-motd-updates-available 2>/dev/null || true",
+              "kind": 1,
+              "startTimeUnixNano": "1797191631447395000",
+              "endTimeUnixNano": "1797191631623091000",
+              "status": {}
+            },
+            {
+              "traceId": "9a22b80833eeb19b3000eb6f3985276d",
+              "spanId": "9731e546cd6cfbd6",
+              "parentSpanId": "98f54b6935044a4f",
+              "flags": 768,
+              "name": "apt-get update",
+              "kind": 1,
+              "startTimeUnixNano": "1797191628112958000",
+              "endTimeUnixNano": "1797191631623613000",
+              "status": {}
+            },
+            {
+              "traceId": "9a22b80833eeb19b3000eb6f3985276d",
+              "spanId": "f793e6506780a9a8",
+              "parentSpanId": "98f54b6935044a4f",
+              "flags": 768,
+              "name": "/usr/bin/dpkg --force-confdef --force-confold --force-unsafe-io --force-confdef --force-confold --print-foreign-architectures",
+              "kind": 1,
+              "startTimeUnixNano": "1797191631632405000",
+              "endTimeUnixNano": "1797191631641690000",
+              "status": {}
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
+{
+  "resourceSpans": [
+    {
+      "resource": {
+        "attributes": [
+          {
+            "key": "telemetry.sdk.language",
+            "value": {
+              "stringValue": "shell"
+            }
+          },
+          {
+            "key": "telemetry.sdk.name",
+            "value": {
+              "stringValue": "opentelemetry"
+            }
+          },
+          {
+            "key": "telemetry.sdk.version",
+            "value": {
+              "stringValue": "5.69.0"
+            }
+          },
+          {
+            "key": "azure.vm.scaleset.name",
+            "value": {
+              "stringValue": ""
+            }
+          },
+          {
+            "key": "azure.vm.sku",
+            "value": {
+              "stringValue": ""
+            }
+          },
+          {
+            "key": "cloud.platform",
+            "value": {
+              "stringValue": "azure_vm"
+            }
+          },
+          {
+            "key": "cloud.provider",
+            "value": {
+              "stringValue": "azure"
+            }
+          },
+          {
+            "key": "cloud.region",
+            "value": {
+              "stringValue": "centralus"
+            }
+          },
+          {
+            "key": "cloud.resource_id",
+            "value": {
+              "stringValue": "/subscriptions/3651f01f-01fb-424c-af06-a89e70b71134/resourceGroups/azure-centralus-general-3651f01f-01fb-424c-af06-a89e70b71134/providers/Microsoft.Compute/virtualMachines/mhzjTMOhtTWFyI"
+            }
+          },
+          {
+            "key": "host.id",
+            "value": {
+              "stringValue": "a866547d-d2f5-4457-b105-6c2a6956f8d7"
+            }
+          },
+          {
+            "key": "host.name",
+            "value": {
+              "stringValue": "mhzjTMOhtTWFyI"
+            }
+          },
+          {
+            "key": "host.type",
+            "value": {
+              "stringValue": "Standard_D4ads_v7"
+            }
+          },
+          {
+            "key": "os.type",
+            "value": {
+              "stringValue": "linux"
+            }
+          },
+          {
+            "key": "os.version",
+            "value": {
+              "stringValue": "7.0.0-1020-azure"
+            }
+          },
+          {
+            "key": "service.instance.id",
+            "value": {
+              "stringValue": "a866547d-d2f5-4457-b105-6c2a6956f8d7"
+            }
+          },
+          {
+            "key": "process.pid",
+            "value": {
+              "intValue": "3442"
+            }
+          },
+          {
+            "key": "process.parent_pid",
+            "value": {
+              "intValue": "3440"
+            }
+          },
+          {
+            "key": "process.executable.name",
+            "value": {
+              "stringValue": "bash"
+            }
+          },
+          {
+            "key": "process.executable.path",
+            "value": {
+              "stringValue": "/usr/bin/bash"
+            }
+          },
+          {
+            "key": "process.command_line",
+            "value": {
+              "stringValue": "sudo apt-get update"
+            }
+          },
+          {
+            "key": "process.command",
+            "value": {
+              "stringValue": "sudo"
+            }
+          },
+          {
+            "key": "process.owner",
+            "value": {
+              "stringValue": "root"
+            }
+          },
+          {
+            "key": "process.runtime.name",
+            "value": {
+              "stringValue": "bash"
+            }
+          },
+          {
+            "key": "process.runtime.description",
+            "value": {
+              "stringValue": "Bourne Again Shell"
+            }
+          },
+          {
+            "key": "process.runtime.version",
+            "value": {
+              "stringValue": "5.3-2ubuntu1"
+            }
+          },
+          {
+            "key": "process.runtime.options",
+            "value": {
+              "stringValue": "hBc"
+            }
+          },
+          {
+            "key": "service.name",
+            "value": {
+              "stringValue": "unknown_service"
+            }
+          }
+        ]
+      },
+      "scopeSpans": [
+        {
+          "scope": {
+            "name": "shell",
+            "version": "5.69.0"
+          },
+          "spans": [
+            {
+              "traceId": "9a22b80833eeb19b3000eb6f3985276d",
+              "spanId": "48d452d31cb9a802",
+              "parentSpanId": "98f54b6935044a4f",
+              "flags": 768,
+              "name": "/usr/bin/dpkg --force-confdef --force-confold --force-unsafe-io --force-confdef --force-confold --print-foreign-architectures",
+              "kind": 1,
+              "startTimeUnixNano": "1797191632334991000",
+              "endTimeUnixNano": "1797191632347679000",
+              "status": {}
+            },
+            {
+              "traceId": "9a22b80833eeb19b3000eb6f3985276d",
+              "spanId": "98f54b6935044a4f",
+              "parentSpanId": "f66476fadcec383a",
+              "flags": 768,
+              "name": "apt-get update",
+              "kind": 1,
+              "startTimeUnixNano": "1797191626724852992",
+              "endTimeUnixNano": "1797191632358725632",
+              "attributes": [
+                {
+                  "key": "shell.command_line",
+                  "value": {
+                    "stringValue": "apt-get update"
+                  }
+                },
+                {
+                  "key": "shell.command",
+                  "value": {
+                    "stringValue": "apt-get"
+                  }
+                },
+                {
+                  "key": "shell.command.type",
+                  "value": {
+                    "stringValue": "file"
+                  }
+                },
+                {
+                  "key": "shell.command.name",
+                  "value": {
+                    "stringValue": "apt-get"
+                  }
+                },
+                {
+                  "key": "subprocess.executable.path",
+                  "value": {
+                    "stringValue": "/usr/bin/apt-get"
+                  }
+                },
+                {
+                  "key": "subprocess.executable.name",
+                  "value": {
+                    "stringValue": "apt-get"
+                  }
+                },
+                {
+                  "key": "shell.command.exit_code",
+                  "value": {
+                    "intValue": "0"
+                  }
+                },
+                {
+                  "key": "code.filepath",
+                  "value": {
+                    "stringValue": "/usr/bin/otel.sh"
+                  }
+                },
+                {
+                  "key": "code.lineno",
+                  "value": {
+                    "intValue": "533"
+                  }
+                },
+                {
+                  "key": "code.function",
+                  "value": {
+                    "stringValue": "_otel_inject"
+                  }
+                }
+              ],
+              "status": {}
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
+{
+  "resourceSpans": [
+    {
+      "resource": {
+        "attributes": [
+          {
+            "key": "telemetry.sdk.language",
+            "value": {
+              "stringValue": "shell"
+            }
+          },
+          {
+            "key": "telemetry.sdk.name",
+            "value": {
+              "stringValue": "opentelemetry"
+            }
+          },
+          {
+            "key": "telemetry.sdk.version",
+            "value": {
+              "stringValue": "5.69.0"
+            }
+          },
+          {
+            "key": "azure.vm.scaleset.name",
+            "value": {
+              "stringValue": ""
+            }
+          },
+          {
+            "key": "azure.vm.sku",
+            "value": {
+              "stringValue": ""
+            }
+          },
+          {
+            "key": "cloud.platform",
+            "value": {
+              "stringValue": "azure_vm"
+            }
+          },
+          {
+            "key": "cloud.provider",
+            "value": {
+              "stringValue": "azure"
+            }
+          },
+          {
+            "key": "cloud.region",
+            "value": {
+              "stringValue": "centralus"
+            }
+          },
+          {
+            "key": "cloud.resource_id",
+            "value": {
+              "stringValue": "/subscriptions/3651f01f-01fb-424c-af06-a89e70b71134/resourceGroups/azure-centralus-general-3651f01f-01fb-424c-af06-a89e70b71134/providers/Microsoft.Compute/virtualMachines/mhzjTMOhtTWFyI"
+            }
+          },
+          {
+            "key": "host.id",
+            "value": {
+              "stringValue": "a866547d-d2f5-4457-b105-6c2a6956f8d7"
+            }
+          },
+          {
+            "key": "host.name",
+            "value": {
+              "stringValue": "mhzjTMOhtTWFyI"
+            }
+          },
+          {
+            "key": "host.type",
+            "value": {
+              "stringValue": "Standard_D4ads_v7"
+            }
+          },
+          {
+            "key": "os.type",
+            "value": {
+              "stringValue": "linux"
+            }
+          },
+          {
+            "key": "os.version",
+            "value": {
+              "stringValue": "7.0.0-1020-azure"
+            }
+          },
+          {
+            "key": "service.instance.id",
+            "value": {
+              "stringValue": "a866547d-d2f5-4457-b105-6c2a6956f8d7"
+            }
+          },
+          {
+            "key": "process.pid",
+            "value": {
+              "intValue": "2619"
+            }
+          },
+          {
+            "key": "process.parent_pid",
+            "value": {
+              "intValue": "2521"
+            }
+          },
+          {
+            "key": "process.executable.name",
+            "value": {
+              "stringValue": "bash"
+            }
+          },
+          {
+            "key": "process.executable.path",
+            "value": {
+              "stringValue": "/usr/bin/bash"
+            }
+          },
+          {
+            "key": "process.command_line",
+            "value": {
+              "stringValue": "bash -e demo.sh"
+            }
+          },
+          {
+            "key": "process.command",
+            "value": {
+              "stringValue": "bash"
+            }
+          },
+          {
+            "key": "process.owner",
+            "value": {
+              "stringValue": "runner"
+            }
+          },
+          {
+            "key": "process.runtime.name",
+            "value": {
+              "stringValue": "bash"
+            }
+          },
+          {
+            "key": "process.runtime.description",
+            "value": {
+              "stringValue": "Bourne Again Shell"
+            }
+          },
+          {
+            "key": "process.runtime.version",
+            "value": {
+              "stringValue": "5.3-2ubuntu1"
+            }
+          },
+          {
+            "key": "process.runtime.options",
+            "value": {
+              "stringValue": "ehB"
+            }
+          },
+          {
+            "key": "service.name",
+            "value": {
+              "stringValue": "unknown_service"
+            }
+          }
+        ]
+      },
+      "scopeSpans": [
+        {
+          "scope": {
+            "name": "shell",
+            "version": "5.69.0"
+          },
+          "spans": [
+            {
+              "traceId": "9a22b80833eeb19b3000eb6f3985276d",
+              "spanId": "f66476fadcec383a",
+              "parentSpanId": "db44a4d7eba4876a",
+              "flags": 768,
+              "name": "sudo apt-get update",
+              "kind": 1,
+              "startTimeUnixNano": "1797191625957463808",
+              "endTimeUnixNano": "1797191632360733952",
+              "attributes": [
+                {
+                  "key": "shell.command_line",
+                  "value": {
+                    "stringValue": "sudo apt-get update"
+                  }
+                },
+                {
+                  "key": "shell.command",
+                  "value": {
+                    "stringValue": "sudo"
+                  }
+                },
+                {
+                  "key": "shell.command.type",
+                  "value": {
+                    "stringValue": "file"
+                  }
+                },
+                {
+                  "key": "shell.command.name",
+                  "value": {
+                    "stringValue": "sudo"
+                  }
+                },
+                {
+                  "key": "subprocess.executable.path",
+                  "value": {
+                    "stringValue": "/usr/bin/sudo"
+                  }
+                },
+                {
+                  "key": "subprocess.executable.name",
+                  "value": {
+                    "stringValue": "sudo"
+                  }
+                },
+                {
+                  "key": "shell.command.exit_code",
+                  "value": {
+                    "intValue": "0"
+                  }
+                },
+                {
+                  "key": "code.filepath",
+                  "value": {
+                    "stringValue": "demo.sh"
+                  }
+                },
+                {
+                  "key": "code.lineno",
+                  "value": {
+                    "intValue": "3"
+                  }
+                }
+              ],
+              "status": {}
+            },
+            {
+              "traceId": "9a22b80833eeb19b3000eb6f3985276d",
+              "spanId": "db44a4d7eba4876a",
+              "flags": 256,
+              "name": "bash -e demo.sh",
+              "kind": 2,
+              "startTimeUnixNano": "1797191625947207936",
+              "endTimeUnixNano": "1797191632361127424",
+              "status": {}
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
